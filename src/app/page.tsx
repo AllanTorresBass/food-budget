@@ -117,8 +117,8 @@ export default function HomePage() {
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Insumos" value={state.ingredients.length} />
-        <Stat label="Recetas" value={state.recipes.length} />
+        <Stat label="Insumos" value={state.ingredients.length} href="/insumos" />
+        <Stat label="Recetas" value={state.recipes.length} href="/recetas" />
         <Stat
           label="Food Cost %"
           value={foodCost.foodCostPct != null ? formatPct(foodCost.foodCostPct, 1) : "—"}
@@ -127,11 +127,13 @@ export default function HomePage() {
               ? `COGS ${formatMoney(foodCost.cogs, currency, 2)} / ventas ${formatMoney(foodCost.netSales, currency, 2)}`
               : "Registra ventas e inventario"
           }
+          href="/inventario"
         />
         <Stat
           label="Contribución"
           value={formatMoney(foodCost.contribution, currency, 2)}
           hint="antes de gastos fijos"
+          href="/ventas"
         />
       </div>
 

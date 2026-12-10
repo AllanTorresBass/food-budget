@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import Link from "next/link";
 import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -324,20 +325,36 @@ export function Stat({
   label,
   value,
   hint,
+  href,
   className,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
+  /** When set, the whole KPI card navigates to this route. */
+  href?: string;
   className?: string;
 }) {
-  return (
-    <div className={cn("rounded-xl border border-border bg-card p-4", className)}>
+  const body = (
+    <>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="num mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
+    </>
   );
+  const shell = cn(
+    "rounded-xl border border-border bg-card p-4",
+    href && "block transition-colors hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    className,
+  );
+  if (href) {
+    return (
+      <Link href={href} className={shell} aria-label={`${label}: ver detalle`}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={shell}>{body}</div>;
 }
 
 export function Badge({
