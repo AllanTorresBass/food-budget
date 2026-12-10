@@ -42,7 +42,7 @@ vercel link --yes --project food-budget
 vercel integration add neon
 vercel env pull .env.local --yes
 
-# Secret de auth (no imprimir en logs compartidos)
+# Secret de auth
 node -e "require('crypto').randomBytes(32).toString('base64url')" | vercel env add BETTER_AUTH_SECRET development
 vercel env pull .env.local --yes
 
