@@ -8,6 +8,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -144,6 +145,14 @@ export function Button({
     />
   );
 }
+
+/** Class names for a Next `Link` that should look like a Button. */
+export const linkButtonClass = {
+  primary:
+    "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110",
+  secondary:
+    "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+} as const;
 
 export interface ConfirmButtonProps {
   onConfirm: () => void;
@@ -356,6 +365,49 @@ export function Badge({
     >
       {children}
     </span>
+  );
+}
+
+export interface SegmentedProps<T extends string> {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: ReactNode }[];
+  className?: string;
+}
+
+/** Native radios underneath, so arrow keys, focus and screen readers work without extra code. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+  className,
+}: SegmentedProps<T>) {
+  const name = useId();
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn("inline-flex rounded-lg border border-border bg-muted p-0.5", className)}
+    >
+      {options.map((opt) => (
+        <label
+          key={opt.value}
+          className="relative flex-1 cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-medium text-muted-foreground transition-colors has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+        >
+          <input
+            type="radio"
+            name={name}
+            value={opt.value}
+            checked={value === opt.value}
+            onChange={() => onChange(opt.value)}
+            className="sr-only"
+          />
+          {opt.label}
+        </label>
+      ))}
+    </div>
   );
 }
 
