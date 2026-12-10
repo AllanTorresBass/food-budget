@@ -39,7 +39,7 @@ export default function RecetasPage() {
   const [name, setName] = useState("");
   const [portions, setPortions] = useState("6");
   const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
-  const [errors, setErrors] = useState<{ name?: string; portions?: string; lines?: string }>({});
+  const [submitted, setSubmitted] = useState(false);
 
   const ingredientById = useMemo(
     () => new Map(state.ingredients.map((i) => [i.id, i])),
@@ -55,12 +55,26 @@ export default function RecetasPage() {
   const portionCount = Number(portions);
   const previewPortion = portionCount > 0 ? roundMoney(previewTotal / portionCount) : 0;
 
+  const filledLines = lines.filter((l) => l.ingredientId || l.qtyUsed);
+  const completeLines = filledLines.filter((l) => l.ingredientId && Number(l.qtyUsed) > 0);
+  const completeIds = completeLines.map((l) => l.ingredientId);
+
+  const problems: { name?: string; portions?: string; lines?: string } = {};
+  if (!name.trim()) problems.name = "Escribe un nombre.";
+  if (!(portionCount > 0)) problems.portions = "Debe ser mayor que 0.";
+  if (completeLines.length === 0) problems.lines = "Agrega al menos un insumo con cantidad.";
+  else if (completeLines.length !== filledLines.length) problems.lines = "Completa o quita las líneas vacías.";
+  else if (new Set(completeIds).size !== completeIds.length) problems.lines = "Un insumo aparece más de una vez.";
+
+  // Los errores solo se muestran tras el primer intento de guardar, y luego se actualizan en vivo.
+  const errors = submitted ? problems : {};
+
   function resetForm() {
     setEditingId(null);
     setName("");
     setPortions("6");
     setLines([blankLine()]);
-    setErrors({});
+    setSubmitted(false);
   }
 
   function startEdit(recipe: RecipeFixed) {
@@ -68,7 +82,7 @@ export default function RecetasPage() {
     setName(recipe.name);
     setPortions(String(recipe.portions));
     setLines(recipe.lines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: String(l.qtyUsed) })));
-    setErrors({});
+    setSubmitted(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -78,26 +92,15 @@ export default function RecetasPage() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const found: typeof errors = {};
-    if (!name.trim()) found.name = "Escribe un nombre.";
-    if (!(portionCount > 0)) found.portions = "Debe ser mayor que 0.";
-
-    const filled = lines.filter((l) => l.ingredientId || l.qtyUsed);
-    const complete = filled.filter((l) => l.ingredientId && Number(l.qtyUsed) > 0);
-    const ids = complete.map((l) => l.ingredientId);
-    if (complete.length === 0) found.lines = "Agrega al menos un insumo con cantidad.";
-    else if (complete.length !== filled.length) found.lines = "Completa o quita las líneas vacías.";
-    else if (new Set(ids).size !== ids.length) found.lines = "Un insumo aparece más de una vez.";
-
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    setSubmitted(true);
+    if (Object.keys(problems).length > 0) return;
 
     try {
       saveRecipe({
         id: editingId ?? undefined,
         name: name.trim(),
         portions: portionCount,
-        lines: complete.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: Number(l.qtyUsed) })),
+        lines: completeLines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: Number(l.qtyUsed) })),
       });
       toast(editingId ? "Receta actualizada" : "Receta guardada");
       resetForm();
