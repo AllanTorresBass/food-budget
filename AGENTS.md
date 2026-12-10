@@ -15,3 +15,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+---
+
+# Food Budget — Agent rules
+
+Always follow `.cursor/rules/` (project-wide, architecture, frontend, backend, code-review).
+
+## Non-negotiables
+
+- Spanish-first product; **cost first, then price** — never invent numbers.
+- Zero `any`; no `console.*` (use `@/lib/logger`).
+- Domain types/Zod in `src/types/`; costing math in `src/lib/formulas.ts`.
+- Layers: Screen → Component → Hook → Service → Endpoint → Data (`src/db` + Drizzle).
+- Auth: Better Auth. API cloud routes under `src/app/api/v1/`.
+- Shared UI: `src/components/ui.tsx` + `src/components/shared/` with `cn()`.
+- Human checklist: `docs/engineering/CODE_REVIEW_CHECKLIST.md`.
+
+## Local MVP note
+
+Excel-parity costing may use `CostingProvider` + `localStorage`. New Neon-backed features must use the full layered stack.

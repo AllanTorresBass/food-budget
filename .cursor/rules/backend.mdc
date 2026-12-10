@@ -1,0 +1,46 @@
+---
+description: Backend API, Drizzle data, auth, and service rules
+globs: src/{app/api,db,lib/services,lib/auth*}/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Backend Rules
+
+## Stack adaptations (Food Budget)
+
+- **ORM:** Drizzle is required (Neon Postgres). Do not introduce Prisma/TypeORM.
+- **Auth:** Better Auth (not Auth0). Check session before mutating org data.
+- **SQL:** Prefer Drizzle query builder. If raw SQL is needed, use parameterized `$1, $2` only — never string interpolation.
+- Soft-delete with `deleted_at` when removing domain records that affect history (recipes, purchases).
+
+## Directory
+
+```
+src/app/api/v1/[feature]/route.ts
+src/lib/services/base/BaseService.ts
+src/lib/services/[feature]/
+src/db/schema.ts
+src/db/index.ts
+src/types/[feature]/
+```
+
+## Service layer
+
+- Feature services extend `BaseService`.
+- Export singletons from `src/lib/services/index.ts`.
+- No `console.*` — use `@/lib/logger`.
+- Money/currency: never convert without rate + source + date.
+
+## API handlers
+
+- Parse body/query with Zod.
+- Status codes: `201` create, `400` validation, `401`/`403` auth, `404` missing, `500` unexpected.
+- Return consistent JSON: `{ data }` or `{ error: string, details?: unknown }`.
+- Org-scoped queries always filter by `organizationId` from session.
+
+## Costing invariants
+
+- Unit cost = pack price ÷ pack qty
+- Yield applied at most once (`useYieldAdjustedCost`)
+- Price = cost ÷ (1 − margin − channelFee); reject denom ≤ 0
+- Formula implementations belong in `@/lib/formulas` (tested)

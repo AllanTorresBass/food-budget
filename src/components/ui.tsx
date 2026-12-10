@@ -1,16 +1,27 @@
-import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
+import { cn } from "@/lib/utils/cn";
 
-export function PageHeader({
-  title,
-  subtitle,
-  actions,
-}: {
+export interface PageHeaderProps {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
-}) {
+  className?: string;
+}
+
+export function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
   return (
-    <header className="mb-8 flex flex-col gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header
+      className={cn(
+        "mb-8 flex flex-col gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-end sm:justify-between",
+        className,
+      )}
+    >
       <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
           Food Budget
@@ -25,49 +36,83 @@ export function PageHeader({
   );
 }
 
-export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
+export interface PanelProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function Panel({ children, className }: PanelProps) {
   return (
-    <section className={`rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-[0_1px_0_rgba(20,30,20,0.04)] ${className}`}>
+    <section
+      className={cn(
+        "rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-[0_1px_0_rgba(20,30,20,0.04)]",
+        className,
+      )}
+    >
       {children}
     </section>
   );
 }
 
-export function Label({ children }: { children: ReactNode }) {
-  return <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{children}</label>;
+export interface LabelProps {
+  children: ReactNode;
+  className?: string;
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+export function Label({ children, className }: LabelProps) {
+  return (
+    <label
+      className={cn(
+        "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]",
+        className,
+      )}
+    >
+      {children}
+    </label>
+  );
+}
+
+export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] placeholder:text-[var(--muted)] focus:ring-2 ${props.className ?? ""}`}
+      className={cn(
+        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] placeholder:text-[var(--muted)] focus:ring-2",
+        className,
+      )}
     />
   );
 }
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
-      className={`w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2 ${props.className ?? ""}`}
+      className={cn(
+        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2",
+        className,
+      )}
     />
   );
 }
 
-export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={`w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2 ${props.className ?? ""}`}
+      className={cn(
+        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2",
+        className,
+      )}
     />
   );
 }
 
-export function Button({
-  variant = "primary",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "danger" | "ghost";
+}
+
+export function Button({ variant = "primary", className, ...props }: ButtonProps) {
   const styles = {
     primary: "bg-[var(--accent)] text-white hover:brightness-110",
     secondary: "bg-[var(--ink)] text-[var(--paper)] hover:opacity-90",
@@ -77,39 +122,76 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${props.className ?? ""}`}
+      className={cn(
+        "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
+        styles,
+        className,
+      )}
     />
   );
 }
 
-export function Computed({ label, value }: { label: string; value: string }) {
+export interface ComputedProps {
+  label: string;
+  value: string;
+  className?: string;
+}
+
+export function Computed({ label, value, className }: ComputedProps) {
   return (
-    <div className="rounded-lg border border-[var(--computed-border)] bg-[var(--computed)] px-3 py-2">
+    <div
+      className={cn(
+        "rounded-lg border border-[var(--computed-border)] bg-[var(--computed)] px-3 py-2",
+        className,
+      )}
+    >
       <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--computed-ink)]">{label}</p>
       <p className="font-mono text-sm font-semibold text-[var(--ink)]">{value}</p>
     </div>
   );
 }
 
-export function Banner({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
+export interface BannerProps {
+  children: ReactNode;
+  tone?: "info" | "warn";
+  className?: string;
+}
+
+export function Banner({ children, tone = "info", className }: BannerProps) {
   const cls =
     tone === "warn"
       ? "border-[#c47a12]/40 bg-[#fff6e8] text-[#7a4a00]"
       : "border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--ink)]";
-  return <div className={`rounded-xl border px-4 py-3 text-sm ${cls}`}>{children}</div>;
+  return <div className={cn("rounded-xl border px-4 py-3 text-sm", cls, className)}>{children}</div>;
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+export interface EmptyProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function Empty({ children, className }: EmptyProps) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--line)] px-4 py-10 text-center text-sm text-[var(--muted)]">
+    <div
+      className={cn(
+        "rounded-xl border border-dashed border-[var(--line)] px-4 py-10 text-center text-sm text-[var(--muted)]",
+        className,
+      )}
+    >
       {children}
     </div>
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export interface FieldProps {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+export function Field({ label, children, className }: FieldProps) {
   return (
-    <div>
+    <div className={className}>
       <Label>{label}</Label>
       {children}
     </div>

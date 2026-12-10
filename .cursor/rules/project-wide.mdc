@@ -1,0 +1,42 @@
+---
+description: Food Budget project-wide TypeScript, DRY, logging, and quality gates
+alwaysApply: true
+---
+
+# Food Budget — Project-Wide Rules
+
+Spanish-first costing app (Aprende a Costear / Costear para Crecer). Stack: Next.js App Router, TypeScript, Tailwind, Drizzle + Neon, Better Auth, Zod.
+
+## TypeScript (P0)
+
+- Explicit prop interfaces on every React component.
+- Zero `any` / `as any`. Prefer `unknown` + type guards. Use `Record<string, unknown>` for maps.
+- Domain types and Zod schemas live in `src/types/[feature]/` — not inside pages/hooks/services.
+- Prefer `z.infer<typeof schema>` over duplicated interfaces.
+- `catch (error: unknown)` only.
+
+## DRY
+
+- Shared UI in `src/components/shared/` (generic, module-agnostic).
+- Feature UI in `src/components/[feature]/`.
+- Shared helpers in `src/lib/utils/` before duplicating (dates, money, cn, errors).
+- Costing math only in `src/lib/formulas.ts` — never reimplement margin/yield/COGS inline.
+
+## Reliability
+
+- No `console.*` in app code. Use `logger` from `@/lib/logger`.
+- Async create/update/delete must surface success or error feedback to the user.
+- Never invent costing numbers — measure, register, update (cost first, then price).
+
+## Quality gates
+
+| Priority | Blocks merge when |
+|----------|-------------------|
+| P0 | `any`, `console.*`, secrets in repo, SQL/string injection, architecture boundary breaks |
+| P1 | Duplicated logic, types outside `src/types/`, missing loading/empty/error UI |
+| P2 | Naming, polish, non-blocking docs |
+
+## Responsive
+
+- Mobile-first; usable at **360px** without horizontal scroll.
+- Tailwind breakpoints: `sm`, `md`, `lg`.

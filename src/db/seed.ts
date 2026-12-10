@@ -8,6 +8,7 @@ config({ path: ".env.local" });
 import { getDb } from "./index";
 import { ingredients, organization, recipes, recipeLines, priceScenarios } from "./schema";
 import { unitCost, recipeLineCost, portionCost, priceFromMarginAndFees, roundMoney } from "../lib/formulas";
+import { logger } from "../lib/logger";
 
 async function main() {
   const db = getDb();
@@ -31,10 +32,9 @@ async function main() {
     { name: "Azúcar", baseUnit: "g" as const, packQty: "1000", packPrice: "1.2" },
   ];
 
-  const inserted = [];
   for (const r of rows) {
     const uc = roundMoney(unitCost(Number(r.packPrice), Number(r.packQty)));
-    const [row] = await db
+    await db
       .insert(ingredients)
       .values({
         organizationId: orgId,
@@ -45,9 +45,7 @@ async function main() {
         unitCost: String(uc),
         currency: "USD",
       })
-      .onConflictDoNothing()
-      .returning();
-    inserted.push(row);
+      .onConflictDoNothing();
   }
 
   const { eq } = await import("drizzle-orm");
@@ -108,11 +106,16 @@ async function main() {
     contribution: String(roundMoney(price - direct)),
   });
 
-  console.log("Seed OK — demo panquecas");
-  console.log({ total: roundMoney(total), portionCost: pCost, indicativePrice: price });
+  logger.info("Seed OK — demo panquecas", {
+    total: roundMoney(total),
+    portionCost: pCost,
+    indicativePrice: price,
+  });
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch((err: unknown) => {
+  logger.error("Seed failed", {
+    error: err instanceof Error ? err.message : String(err),
+  });
   process.exit(1);
 });

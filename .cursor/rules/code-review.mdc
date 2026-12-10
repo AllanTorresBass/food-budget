@@ -1,0 +1,40 @@
+---
+description: PR review priorities and pre-merge checks for Food Budget
+alwaysApply: false
+---
+
+# Code Review Checklist
+
+## P0 — block merge
+
+- [ ] No `console.log/warn/error/info` (use `@/lib/logger`)
+- [ ] No `any` / `as any`
+- [ ] No secrets / plaintext credentials in repo
+- [ ] Layer boundaries respected (Screen→…→Data)
+- [ ] DB access parameterized / via Drizzle
+- [ ] Async UX feedback present (toast or inline error)
+- [ ] New env vars added to `.env.example`
+
+## P1 — fix before merge
+
+- [ ] Types/schemas under `src/types/`
+- [ ] Loading / empty / error UI for data views
+- [ ] No duplicated costing formulas
+- [ ] Prop interfaces + optional `className` via `cn()`
+- [ ] Ingredient selection via catalog FK, not free text
+
+## Pre-merge commands
+
+```bash
+rg "console\." -g'*.ts' -g'*.tsx' -g'!node_modules' -g'!.next'
+rg ":\s*any\b|as any" -g'*.ts' -g'*.tsx' -g'!node_modules' -g'!.next'
+pnpm test
+pnpm exec tsc --noEmit
+pnpm build
+```
+
+## Manual
+
+- [ ] Works at 360px width
+- [ ] Keyboard / label accessibility on icon buttons
+- [ ] Costing: yellow = input, green = computed

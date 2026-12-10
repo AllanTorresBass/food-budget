@@ -26,6 +26,11 @@ Síntesis operativa de **Aprende a Costear** y **Costear para Crecer** (Chef Jul
 | Verde | Cálculo automático | No reemplazar |
 | Azul | Orientación | Leer |
 
+## Ingeniería
+
+- Cursor rules: [`.cursor/rules/`](../.cursor/rules/)
+- Checklist de PR: [`engineering/CODE_REVIEW_CHECKLIST.md`](./engineering/CODE_REVIEW_CHECKLIST.md)
+
 ## Fuentes originales
 
 - [`doc/Document from Allan Torres (1).pdf`](../doc/Document%20from%20Allan%20Torres%20(1).pdf) — guía paso a paso

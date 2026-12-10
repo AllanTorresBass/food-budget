@@ -1,0 +1,41 @@
+---
+description: Layered architecture and feature module boundaries for Food Budget
+alwaysApply: true
+---
+
+# Layered Architecture
+
+Unidirectional flow only:
+
+**Screen → Component → Hook → Service → Endpoint → Data**
+
+Higher layers may call lower ones. Lower layers never import pages/components/hooks.
+
+## Layers
+
+| Layer | Path | Responsibility |
+|-------|------|----------------|
+| Screen | `src/app/[feature]/page.tsx` | Route, loading/error, compose feature UI |
+| Component | `src/components/[feature]/` | Props-driven UI |
+| Hook | `src/hooks/use-[feature].ts` | Client logic / queries — calls services, never raw fetch to DB |
+| Service | `src/lib/services/[feature]/` | Business orchestration; extends `BaseService` |
+| Endpoint | `src/app/api/v1/[feature]/route.ts` | Zod validate, Better Auth session, call service/DB |
+| Data | `src/db/` | Drizzle schema + Neon client |
+
+## Feature modules (costing)
+
+`insumos`, `rendimiento`, `recetas`, `precio`, `compras`, `inventario`, `mano-obra`, `ventas`, `menu`, `auditoria`
+
+Cross-feature data access: import the other feature’s **service**, never its hooks/components.
+
+## Implementation order for new features
+
+1. Types/schemas in `src/types/[feature]/`
+2. Service extending `BaseService` + export from `src/lib/services/index.ts`
+3. API route under `/api/v1/` with Zod + auth
+4. Hook
+5. Components + screen
+
+## Local MVP exception
+
+Client-only costing via `CostingProvider` / `localStorage` is allowed for the Excel-parity loop until Neon sync lands. New cloud features must still follow the full layer stack.

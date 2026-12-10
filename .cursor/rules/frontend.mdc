@@ -1,0 +1,42 @@
+---
+description: Frontend patterns for React/Next.js Food Budget UI
+globs: src/**/*.{tsx,jsx}
+alwaysApply: false
+---
+
+# Frontend Rules
+
+## State decision tree
+
+1. Server/API data → TanStack Query (when wired) via hooks + services
+2. Shared persistent client prefs → dedicated store (not prop-drilled)
+3. Feature shared state → React Context (e.g. `CostingProvider`)
+4. Local UI → `useState` (inputs, toggles)
+
+## Component file order
+
+1. Imports (external → internal)
+2. Exported prop interface (mandatory)
+3. Hooks
+4. Early returns (`isLoading` / `error` / empty)
+5. Main JSX
+
+## UI standards
+
+- Prefer shared primitives from `src/components/ui.tsx` / `src/components/shared/`
+- Accept optional `className` and merge with `cn()` from `@/lib/utils/cn`
+- Loading: feature `loading.tsx` skeletons that mirror layout (not bare spinners)
+- Empty + error states required for list/data views
+- Icon-only buttons need accessible labels
+- Manual inputs: `input-manual` (yellow). Computed values: `Computed` / green styles
+- Images: Next.js `<Image>` only; `priority` for above-the-fold
+
+## Forms
+
+- Zod schemas in `src/types/[feature]/[feature].schemas.ts`
+- Validate before mutate; never trust free-text ingredient names (FK/select only)
+
+## Cleanup
+
+- Clear `useEffect` listeners/intervals; abort in-flight fetches when unmounting
+- Keep files under ~300 lines; extract hooks/subcomponents when larger

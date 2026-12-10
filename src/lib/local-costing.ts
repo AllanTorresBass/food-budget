@@ -8,193 +8,36 @@ import {
   unitCost,
   usableUnitCost,
   yieldPercents,
-  type BaseUnit,
 } from "./formulas";
+import type {
+  CostingState,
+  Ingredient,
+  PriceScenario,
+  RecipeFixed,
+  RecipeLine,
+  SalesChannel,
+  YieldMeasurement,
+} from "@/types";
+
+export type {
+  BusinessModel,
+  CostingState,
+  Currency,
+  Ingredient,
+  InventoryMovement,
+  LaborRate,
+  PriceScenario,
+  Purchase,
+  RecipeFixed,
+  RecipeLine,
+  SaleRecord,
+  SalesChannel,
+  YieldMeasurement,
+  YieldStage,
+  CostVariance,
+} from "@/types";
 
 const STORAGE_KEY = "food-budget:v1";
-
-export type Currency = "USD" | "VES";
-export type YieldStage =
-  | "limpieza"
-  | "pelado"
-  | "deshuesado"
-  | "porcionado"
-  | "coccion"
-  | "otro";
-export type SalesChannel =
-  | "mostrador"
-  | "delivery_propio"
-  | "plataforma"
-  | "retiro"
-  | "evento"
-  | "otro";
-
-export type Ingredient = {
-  id: string;
-  name: string;
-  baseUnit: BaseUnit;
-  packQty: number;
-  packPrice: number;
-  currency: Currency;
-  unitCost: number;
-  notes?: string;
-  useYieldAdjustedCost: boolean;
-  usableUnitCost?: number;
-};
-
-export type YieldMeasurement = {
-  id: string;
-  ingredientId: string;
-  stage: YieldStage;
-  grossQty: number;
-  usableQty: number;
-  mermaPct: number;
-  rendimientoPct: number;
-  purchaseCost: number;
-  usableUnitCost: number;
-  notes?: string;
-  measuredAt: string;
-};
-
-export type RecipeLine = {
-  id: string;
-  ingredientId: string;
-  qtyUsed: number;
-  unitCostSnapshot: number;
-  lineCost: number;
-};
-
-export type RecipeFixed = {
-  id: string;
-  name: string;
-  portions: number;
-  lines: RecipeLine[];
-  totalCost: number;
-  portionCost: number;
-  notes?: string;
-  version: number;
-};
-
-export type PriceScenario = {
-  id: string;
-  recipeId: string;
-  name: string;
-  packagingPerPortion: number;
-  otherDirectPerPortion: number;
-  laborPerPortion: number;
-  targetMarginPct: number;
-  channel: SalesChannel;
-  channelFeePct: number;
-  directCost: number;
-  indicativePrice: number;
-  contribution: number;
-};
-
-export type Purchase = {
-  id: string;
-  purchasedAt: string;
-  supplier?: string;
-  invoiceCurrency: Currency;
-  exchangeRate: number;
-  rateSource?: string;
-  lines: {
-    id: string;
-    ingredientId: string;
-    qty: number;
-    unitPriceOriginal: number;
-    lineTotalOriginal: number;
-    lineTotalControl: number;
-  }[];
-};
-
-export type InventoryMovement = {
-  id: string;
-  ingredientId: string;
-  type:
-    | "purchase"
-    | "sale_consume"
-    | "courtesy"
-    | "waste"
-    | "transfer_in"
-    | "transfer_out"
-    | "adjustment"
-    | "internal_use";
-  qty: number;
-  unitCostSnapshot: number;
-  occurredAt: string;
-  notes?: string;
-};
-
-export type LaborRate = {
-  id: string;
-  label: string;
-  periodCompensation: number;
-  productiveHours: number;
-  hourCost: number;
-};
-
-export type SaleRecord = {
-  id: string;
-  soldAt: string;
-  channel: SalesChannel;
-  lines: {
-    id: string;
-    recipeId: string;
-    units: number;
-    netUnitPrice: number;
-    variableCostSnapshot: number;
-    contribution: number;
-  }[];
-};
-
-export type CostVariance = {
-  id: string;
-  ingredientId: string;
-  periodStart: string;
-  periodEnd: string;
-  theoreticalQty: number;
-  actualQty: number;
-  qtyDiff: number;
-  pctDiff: number;
-  valueDiff: number;
-  rootCause?: string;
-  correctiveAction?: string;
-  ownerName?: string;
-};
-
-export type BusinessModel =
-  | "casa"
-  | "bodega"
-  | "panaderia"
-  | "pasteleria"
-  | "hamburgueseria"
-  | "pizzeria"
-  | "restaurante"
-  | "cocina_compartida"
-  | "cocina_fantasma"
-  | "otro";
-
-export type CostingState = {
-  orgName: string;
-  controlCurrency: Currency;
-  businessModel: BusinessModel;
-  ingredients: Ingredient[];
-  yields: YieldMeasurement[];
-  recipes: RecipeFixed[];
-  prices: PriceScenario[];
-  purchases: Purchase[];
-  movements: InventoryMovement[];
-  laborRates: LaborRate[];
-  sales: SaleRecord[];
-  variances: CostVariance[];
-  indirectExpenses: {
-    id: string;
-    label: string;
-    amount: number;
-    allocationBase: string;
-    covers: string;
-  }[];
-};
 
 export function emptyState(): CostingState {
   return {
@@ -219,7 +62,7 @@ export function loadState(): CostingState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyState();
-    return { ...emptyState(), ...JSON.parse(raw) } as CostingState;
+    return { ...emptyState(), ...(JSON.parse(raw) as Partial<CostingState>) };
   } catch {
     return emptyState();
   }

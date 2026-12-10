@@ -54,6 +54,15 @@ pnpm db:seed
 
 Ver [`docs/README.md`](docs/README.md). Fuentes originales en [`doc/`](doc/).
 
+## Engineering rules
+
+Cursor rules live in [`.cursor/rules/`](.cursor/rules/). PR checklist: [`docs/engineering/CODE_REVIEW_CHECKLIST.md`](docs/engineering/CODE_REVIEW_CHECKLIST.md).
+
+```bash
+pnpm check          # hygiene + tests + tsc
+pnpm check:hygiene  # no console.* / any
+```
+
 ## Rutas
 
 | Ruta | Función |
