@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   },
   description:
     "Plataforma de costeo gastronómico: insumos, rendimiento, fichas técnicas, precio por canal y auditoría teórico vs real.",
+  applicationName: "Food Budget",
 };
 
 export const viewport: Viewport = {
