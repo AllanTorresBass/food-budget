@@ -1,98 +1,66 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import {
-  Banner,
-  Button,
-  Computed,
-  Empty,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-} from "@/components/ui";
+import { LaborForm } from "@/components/mano-obra/labor-form";
+import { LaborRates } from "@/components/mano-obra/labor-rates";
+import { Banner, PageHeader, Skeleton, Stat } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
 import { formatMoney } from "@/lib/format";
-import { productiveHourCost, roundMoney } from "@/lib/formulas";
+import { summarizeLabor } from "@/lib/labor";
 
 export default function ManoObraPage() {
-  const { state, addLaborRate } = useCosting();
-  const [label, setLabel] = useState("Dueño / producción");
-  const [comp, setComp] = useState("300");
-  const [hours, setHours] = useState("100");
-  const [error, setError] = useState<string | null>(null);
-
-  let preview: number | null = null;
-  try {
-    preview = roundMoney(productiveHourCost(Number(comp), Number(hours)));
-  } catch {
-    preview = null;
-  }
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      addLaborRate({
-        label: label.trim(),
-        periodCompensation: Number(comp),
-        productiveHours: Number(hours),
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
-    }
-  }
+  const { state, hydrated } = useCosting();
+  const control = state.controlCurrency;
+  const summary = summarizeLabor(state.laborRates);
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
-        title="Mano de obra y productividad"
-        subtitle="Que el dueño no se pague un salario formal no significa que su trabajo sea gratuito. Usa horas productivas, no el calendario completo."
+        eyebrow="Operación"
+        title="Mano de obra"
+        subtitle="Que el dueño no se pague un salario formal no significa que su trabajo sea gratis. Convierte lo que necesitas ganar en un costo por hora productiva."
       />
-      <Banner tone="warn">
-        Si el negocio solo parece rentable porque el dueño trabaja gratis, todavía no conoces su rentabilidad económica.
-      </Banner>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <form className="grid gap-3" onSubmit={onSubmit}>
-            <Field label="Etiqueta">
-              <Input className="input-manual" value={label} onChange={(e) => setLabel(e.target.value)} />
-            </Field>
-            <Field label={`Remuneración objetivo del periodo (${state.controlCurrency})`}>
-              <Input className="input-manual" type="number" min="0" step="any" value={comp} onChange={(e) => setComp(e.target.value)} />
-            </Field>
-            <Field label="Horas productivas del periodo">
-              <Input className="input-manual" type="number" min="0.01" step="any" value={hours} onChange={(e) => setHours(e.target.value)} />
-            </Field>
-            {preview != null ? (
-              <Computed label="Costo / hora productiva" value={formatMoney(preview, state.controlCurrency)} />
-            ) : null}
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit">Guardar tarifa</Button>
-          </form>
-        </Panel>
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Tarifas</h2>
-          {state.laborRates.length === 0 ? (
-            <Empty>Sin tarifas. Define al menos una para valorar el tiempo en el precio.</Empty>
-          ) : (
-            <ul className="space-y-3">
-              {state.laborRates.map((r) => (
-                <li key={r.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
-                  <p className="font-semibold">{r.label}</p>
-                  <p className="text-[var(--muted)]">
-                    {formatMoney(r.periodCompensation, state.controlCurrency)} ÷ {r.productiveHours} h
-                  </p>
-                  <p className="mt-1 text-lg font-semibold text-[var(--accent)]">
-                    {formatMoney(r.hourCost, state.controlCurrency)} / h
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+      {!hydrated ? (
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-96" />
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Tarifas" value={summary.count} hint={summary.count === 0 ? "aún sin definir" : "roles valorados"} />
+            <Stat
+              label="Costo por hora promedio"
+              value={summary.averageHourCost != null ? formatMoney(summary.averageHourCost, control, 2) : "—"}
+              hint={summary.averageHourCost != null ? `en ${control}` : "se calcula con tus tarifas"}
+            />
+            <Stat
+              label="Tarifa más alta"
+              value={summary.highest ? formatMoney(summary.highest.hourCost, control, 2) : "—"}
+              hint={summary.highest?.label}
+            />
+            <Stat
+              label="Horas productivas"
+              value={summary.count > 0 ? summary.totalHours.toLocaleString("es-VE") : "—"}
+              hint={summary.count > 0 ? "sumadas entre tarifas" : undefined}
+            />
+          </div>
+
+          <Banner tone="warn">
+            Si el negocio solo parece rentable porque el dueño trabaja gratis, todavía no conoces su rentabilidad
+            económica. Usa horas productivas, no el calendario completo.
+          </Banner>
+
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+            <LaborForm />
+            <LaborRates />
+          </div>
+        </>
+      )}
     </div>
   );
 }

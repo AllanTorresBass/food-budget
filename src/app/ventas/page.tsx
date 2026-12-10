@@ -1,116 +1,94 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import {
-  Banner,
-  Button,
-  Empty,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-} from "@/components/ui";
+import Link from "next/link";
+import { ProductBreakdown } from "@/components/ventas/product-breakdown";
+import { SaleForm } from "@/components/ventas/sale-form";
+import { SalesHistory } from "@/components/ventas/sales-history";
+import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
-import { formatMoney } from "@/lib/format";
-import type { SalesChannel } from "@/lib/local-costing";
+import { formatMoney, formatPct, formatRelativeDays } from "@/lib/format";
+import { summarizeSales } from "@/lib/sales";
 
 export default function VentasPage() {
-  const { state, addSale } = useCosting();
-  const [recipeId, setRecipeId] = useState("");
-  const [units, setUnits] = useState("1");
-  const [price, setPrice] = useState("");
-  const [channel, setChannel] = useState<SalesChannel>("mostrador");
-  const [error, setError] = useState<string | null>(null);
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      if (!recipeId) throw new Error("Selecciona un producto");
-      addSale({
-        channel,
-        lines: [{ recipeId, units: Number(units), netUnitPrice: Number(price) }],
-      });
-      setUnits("1");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
-    }
-  }
-
-  const totalContribution = state.sales
-    .flatMap((s) => s.lines)
-    .reduce((sum, l) => sum + l.contribution, 0);
+  const { state, hydrated } = useCosting();
+  const control = state.controlCurrency;
+  const totals = summarizeSales(state.sales);
+  const last = state.sales.reduce<string | undefined>(
+    (latest, s) => (!latest || s.soldAt > latest ? s.soldAt : latest),
+    undefined,
+  );
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
+        eyebrow="Operación"
         title="Ventas y contribución"
-        subtitle="Contribución unitaria = precio neto − costo variable. Usa datos del mismo periodo para comparar productos."
+        subtitle="Contribución unitaria = precio neto − costo variable. Registra cada venta con el costo del momento para comparar productos y canales con datos del mismo periodo."
       />
-      <Banner>
-        Total contribución acumulada:{" "}
-        <strong>{formatMoney(totalContribution, state.controlCurrency)}</strong> (antes de gastos fijos).
-      </Banner>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <form className="grid gap-3" onSubmit={onSubmit}>
-            <Field label="Producto / receta">
-              <Select className="input-manual" value={recipeId} onChange={(e) => setRecipeId(e.target.value)}>
-                <option value="">Seleccionar…</option>
-                {state.recipes.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Canal">
-              <Select className="input-manual" value={channel} onChange={(e) => setChannel(e.target.value as SalesChannel)}>
-                <option value="mostrador">Mostrador</option>
-                <option value="plataforma">Plataforma</option>
-                <option value="delivery_propio">Delivery propio</option>
-                <option value="retiro">Retiro</option>
-                <option value="evento">Evento</option>
-              </Select>
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Unidades">
-                <Input className="input-manual" type="number" min="0.01" step="any" value={units} onChange={(e) => setUnits(e.target.value)} />
-              </Field>
-              <Field label={`Precio neto unitario (${state.controlCurrency})`}>
-                <Input className="input-manual" type="number" min="0" step="any" required value={price} onChange={(e) => setPrice(e.target.value)} />
-              </Field>
-            </div>
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit">Registrar venta</Button>
-          </form>
-        </Panel>
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Historial</h2>
-          {state.sales.length === 0 ? (
-            <Empty>Sin ventas.</Empty>
+      {!hydrated ? (
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-96" />
+        </div>
+      ) : state.recipes.length === 0 ? (
+        <Empty
+          action={
+            <Link href="/recetas" className={linkButtonClass.primary}>
+              Armar una receta
+            </Link>
+          }
+        >
+          Para registrar una venta primero necesitas al menos una receta con su costo por porción.
+        </Empty>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat
+              label="Ventas"
+              value={totals.count}
+              hint={last ? `última ${formatRelativeDays(last)}` : "aún sin registros"}
+            />
+            <Stat
+              label="Venta neta"
+              value={formatMoney(totals.revenue, control, 2)}
+              hint={`${totals.units.toLocaleString("es-VE")} unidades`}
+            />
+            <Stat label="Contribución" value={formatMoney(totals.contribution, control, 2)} hint="antes de gastos fijos" />
+            <Stat
+              label="Margen de contribución"
+              value={totals.marginPct != null ? formatPct(totals.marginPct, 0) : "—"}
+              hint="de cada venta neta"
+            />
+          </div>
+
+          {totals.contribution < 0 ? (
+            <Banner tone="danger">
+              Tus ventas registradas cuestan más de lo que cobran. Revisa los precios en{" "}
+              <Link href="/precio" className="font-medium underline underline-offset-2">
+                Precio
+              </Link>{" "}
+              antes de seguir vendiendo así.
+            </Banner>
           ) : (
-            <ul className="space-y-3 text-sm">
-              {state.sales.map((s) => (
-                <li key={s.id} className="rounded-xl border border-[var(--line)] p-3">
-                  <p className="font-semibold">{s.channel}</p>
-                  {s.lines.map((l) => {
-                    const r = state.recipes.find((x) => x.id === l.recipeId);
-                    return (
-                      <p key={l.id} className="text-[var(--muted)]">
-                        {r?.name}: {l.units} × {formatMoney(l.netUnitPrice, state.controlCurrency)} → contrib.{" "}
-                        {formatMoney(l.contribution, state.controlCurrency)}
-                      </p>
-                    );
-                  })}
-                </li>
-              ))}
-            </ul>
+            <Banner>
+              Cada venta guarda el costo variable del momento: si luego cambias una receta, el historial no se
+              reescribe.
+            </Banner>
           )}
-        </Panel>
-      </div>
+
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+            <SaleForm />
+            <SalesHistory />
+          </div>
+
+          <ProductBreakdown />
+        </>
+      )}
     </div>
   );
 }
