@@ -95,6 +95,8 @@ type CostingContextValue = {
     channel: SalesChannel;
     lines: { recipeId: string; units: number; netUnitPrice: number }[];
   }) => void;
+  deleteLaborRate: (id: string) => void;
+  deleteSale: (id: string) => void;
   addVariance: (input: {
     ingredientId: string;
     theoreticalQty: number;
@@ -584,6 +586,39 @@ export function CostingProvider({ children }: { children: ReactNode }) {
                 entity: "sale",
                 entityId: id,
                 summary: `Venta registrada (${input.channel}): contribución ${total}`,
+              },
+            ],
+          };
+        }),
+      deleteLaborRate: (id) =>
+        mutate((s) => {
+          const rate = s.laborRates.find((r) => r.id === id);
+          if (!rate) throw new Error("La tarifa ya no existe");
+          return {
+            next: { ...s, laborRates: s.laborRates.filter((r) => r.id !== id) },
+            events: [
+              {
+                action: "labor.deleted",
+                entity: "labor",
+                entityId: id,
+                summary: `Tarifa de mano de obra eliminada: ${rate.label}`,
+                changes: [changeOf("costo por hora", rate.hourCost, null)],
+              },
+            ],
+          };
+        }),
+      deleteSale: (id) =>
+        mutate((s) => {
+          const sale = s.sales.find((x) => x.id === id);
+          if (!sale) throw new Error("La venta ya no existe");
+          return {
+            next: { ...s, sales: s.sales.filter((x) => x.id !== id) },
+            events: [
+              {
+                action: "sale.deleted",
+                entity: "sale",
+                entityId: id,
+                summary: `Venta eliminada (${sale.channel})`,
               },
             ],
           };
