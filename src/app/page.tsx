@@ -1,9 +1,16 @@
 "use client";
 
+import { FlaskConical } from "lucide-react";
 import Link from "next/link";
-import { Banner, Button, Field, Input, PageHeader, Panel, Select } from "@/components/ui";
+import { useMemo } from "react";
+import { AttentionList } from "@/components/home/attention-list";
+import { DataTools } from "@/components/home/data-tools";
+import { Journey } from "@/components/home/journey";
+import { useToast } from "@/components/toast";
+import { Badge, Button, Empty, Field, Input, PageHeader, Panel, PanelTitle, Select, Skeleton, Stat } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatPct } from "@/lib/format";
+import { computeInsights, computeJourney, nextJourneyStep } from "@/lib/insights";
 import type { BusinessModel, Currency } from "@/lib/local-costing";
 
 const MODELS: { value: BusinessModel; label: string }[] = [
@@ -19,53 +26,171 @@ const MODELS: { value: BusinessModel; label: string }[] = [
   { value: "otro", label: "Otro" },
 ];
 
-export default function HomePage() {
-  const { state, hydrated, setOrg, loadExample, resetAll } = useCosting();
+function LoadingState() {
+  return (
+    <div aria-busy="true" aria-label="Cargando datos" className="flex flex-col gap-6">
+      <Skeleton className="h-10 w-2/3" />
+      <Skeleton className="h-32" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
-  if (!hydrated) {
-    return <p className="text-sm text-[var(--muted)]">Cargando…</p>;
+export default function HomePage() {
+  const { state, hydrated, setOrg, loadExample } = useCosting();
+  const { toast } = useToast();
+
+  const insights = useMemo(() => computeInsights(state), [state]);
+  const journey = useMemo(() => computeJourney(state), [state]);
+  const next = nextJourneyStep(journey);
+
+  if (!hydrated) return <LoadingState />;
+
+  const isEmpty = state.ingredients.length === 0 && state.recipes.length === 0;
+  const currency = state.controlCurrency;
+
+  if (isEmpty) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          eyebrow="Bienvenido"
+          title="Descubre cuánto cuesta producir antes de decidir cuánto cobrar"
+          subtitle="Registra tus insumos, arma recetas y obtén un precio con margen real. Todo queda guardado en este navegador."
+        />
+        <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <h2 className="text-base font-semibold text-foreground">Empieza en dos minutos</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Carga un ejemplo de panquecas para recorrer el flujo completo, o registra tu primer
+              insumo desde cero.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => {
+                loadExample();
+                toast("Ejemplo cargado");
+              }}
+            >
+              <FlaskConical className="size-4" aria-hidden />
+              Cargar ejemplo
+            </Button>
+            <Link
+              href="/insumos"
+              className="inline-flex h-10 items-center rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              Registrar un insumo
+            </Link>
+          </div>
+        </Panel>
+        <Journey steps={journey} nextKey={next?.key} />
+        <DataTools />
+      </div>
+    );
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
-        title="Costear primero. Cobrar después."
-        subtitle="Digitaliza el método de Aprende a Costear y Costear para Crecer: mide, registra y decide con datos reales — no con supuestos."
+        eyebrow={state.orgName}
+        title="Resumen de costos"
+        subtitle="Qué está al día, qué cambió y cuál es el siguiente paso."
         actions={
-          <>
-            <Button type="button" variant="secondary" onClick={loadExample}>
-              Cargar ejemplo
-            </Button>
-            <Button type="button" variant="ghost" onClick={resetAll}>
-              Reiniciar
-            </Button>
-          </>
+          next ? (
+            <Link
+              href={next.href}
+              className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110"
+            >
+              Siguiente: {next.label}
+            </Link>
+          ) : null
         }
       />
 
-      <Banner>
-        Regla principal: no empieces preguntando cuánto cobrar. Primero descubre cuánto cuesta producir.
-        Amarillo = dato manual. Verde = cálculo automático.
-      </Banner>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Insumos" value={state.ingredients.length} />
+        <Stat label="Recetas" value={state.recipes.length} />
+        <Stat label="Precios definidos" value={state.prices.length} />
+        <Stat label="Compras" value={state.purchases.length} />
+      </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <AttentionList insights={insights} />
+
+      <Journey steps={journey} nextKey={next?.key} />
+
+      <Panel>
+        <PanelTitle aside={<Link href="/recetas" className="text-sm font-medium text-primary hover:underline">Ver recetas</Link>}>
+          Recetas y precios
+        </PanelTitle>
+        {state.recipes.length === 0 ? (
+          <Empty
+            action={
+              <Link href="/recetas" className="text-sm font-medium text-primary hover:underline">
+                Crear receta
+              </Link>
+            }
+          >
+            Aún no hay recetas. Crea una para ver su costo por porción.
+          </Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th scope="col" className="py-2 pr-3 font-semibold">Receta</th>
+                  <th scope="col" className="py-2 pr-3 text-right font-semibold">Costo / porción</th>
+                  <th scope="col" className="py-2 pr-3 text-right font-semibold">Precio</th>
+                  <th scope="col" className="py-2 text-right font-semibold">Margen</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.recipes.map((recipe) => {
+                  const price = state.prices.find((p) => p.recipeId === recipe.id);
+                  return (
+                    <tr key={recipe.id} className="border-b border-border last:border-0">
+                      <td className="py-3 pr-3 font-medium text-foreground">{recipe.name}</td>
+                      <td className="num py-3 pr-3 text-right">{formatMoney(recipe.portionCost, currency)}</td>
+                      <td className="num py-3 pr-3 text-right">
+                        {price ? formatMoney(price.indicativePrice, currency) : <span className="text-muted-foreground">—</span>}
+                      </td>
+                      <td className="py-3 text-right">
+                        {price ? (
+                          <Badge tone="primary" className="num">{formatPct(price.targetMarginPct, 1)}</Badge>
+                        ) : (
+                          <Link href={`/precio?receta=${recipe.id}`} className="text-sm font-medium text-primary hover:underline">
+                            Definir
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      <div className="grid gap-6 lg:grid-cols-2">
         <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Tu negocio</h2>
+          <PanelTitle>Tu negocio</PanelTitle>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nombre">
+            <Field label="Nombre" className="sm:col-span-2">
               <Input
                 className="input-manual"
                 value={state.orgName}
                 onChange={(e) => setOrg(e.target.value, state.controlCurrency, state.businessModel)}
               />
             </Field>
-            <Field label="Moneda de control">
+            <Field label="Moneda de control" hint="Moneda en la que se calculan todos los costos.">
               <Select
                 className="input-manual"
                 value={state.controlCurrency}
-                onChange={(e) =>
-                  setOrg(state.orgName, e.target.value as Currency, state.businessModel)
-                }
+                onChange={(e) => setOrg(state.orgName, e.target.value as Currency, state.businessModel)}
               >
                 <option value="USD">USD</option>
                 <option value="VES">VES</option>
@@ -73,11 +198,9 @@ export default function HomePage() {
             </Field>
             <Field label="Modelo de negocio">
               <Select
-                className="input-manual sm:col-span-2"
+                className="input-manual"
                 value={state.businessModel}
-                onChange={(e) =>
-                  setOrg(state.orgName, state.controlCurrency, e.target.value as BusinessModel)
-                }
+                onChange={(e) => setOrg(state.orgName, state.controlCurrency, e.target.value as BusinessModel)}
               >
                 {MODELS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -88,58 +211,8 @@ export default function HomePage() {
             </Field>
           </div>
         </Panel>
-
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Estado actual</h2>
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-lg bg-black/5 p-3">
-              <dt className="text-[var(--muted)]">Insumos</dt>
-              <dd className="text-2xl font-semibold">{state.ingredients.length}</dd>
-            </div>
-            <div className="rounded-lg bg-black/5 p-3">
-              <dt className="text-[var(--muted)]">Recetas</dt>
-              <dd className="text-2xl font-semibold">{state.recipes.length}</dd>
-            </div>
-            <div className="rounded-lg bg-black/5 p-3">
-              <dt className="text-[var(--muted)]">Compras</dt>
-              <dd className="text-2xl font-semibold">{state.purchases.length}</dd>
-            </div>
-            <div className="rounded-lg bg-black/5 p-3">
-              <dt className="text-[var(--muted)]">Ventas</dt>
-              <dd className="text-2xl font-semibold">{state.sales.length}</dd>
-            </div>
-          </dl>
-        </Panel>
+        <DataTools />
       </div>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { href: "/insumos", step: "1", title: "Insumos", desc: "Costo por g, ml o unidad" },
-          { href: "/rendimiento", step: "2", title: "Rendimiento", desc: "Merma sin doble conteo" },
-          { href: "/recetas", step: "3", title: "Recetas", desc: "Ficha y costo por porción" },
-          { href: "/precio", step: "4", title: "Precio", desc: "Margen y canal" },
-        ].map((card) => (
-          <Link
-            key={card.href}
-            href={card.href}
-            className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 transition hover:border-[var(--accent)]"
-          >
-            <p className="text-xs font-bold text-[var(--accent)]">Paso {card.step}</p>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-lg">{card.title}</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">{card.desc}</p>
-          </Link>
-        ))}
-      </div>
-
-      {state.recipes[0] ? (
-        <Panel className="mt-6">
-          <h2 className="mb-2 font-[family-name:var(--font-display)] text-xl">Última receta</h2>
-          <p className="text-sm text-[var(--muted)]">{state.recipes[0].name}</p>
-          <p className="mt-2 text-2xl font-semibold">
-            {formatMoney(state.recipes[0].portionCost, state.controlCurrency)} / porción
-          </p>
-        </Panel>
-      ) : null}
     </div>
   );
 }

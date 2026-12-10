@@ -1,40 +1,176 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Raw values use the --c-* prefix; Tailwind semantic colors map to them
+ * below. Legacy names (--paper, --panel, --ink, --muted, --line, --accent, ...) stay as
+ * aliases so pages not yet migrated inherit the new look.
+ */
 :root {
-  --paper: #f3efe4;
-  --panel: #fffdf8;
-  --ink: #1c2418;
-  --muted: #5f6b57;
-  --line: #d9d2c2;
-  --accent: #2f6b3a;
-  --accent-soft: #e4f0e4;
-  --input: #fffaf0;
-  --computed: #eaf5ea;
-  --computed-border: #9fc4a3;
-  --computed-ink: #2f6b3a;
-  --input-yellow: #fff4cc;
-  --background: var(--paper);
-  --foreground: var(--ink);
+  color-scheme: light;
+  --c-bg: #f4f7f4;
+  --c-fg: #111b15;
+  --c-card: #ffffff;
+  --c-subtle: #eaf0ea;
+  --c-dim: #55655b;
+  --c-line: #dbe3dc;
+  --c-primary: #0d6a49;
+  --c-primary-fg: #ffffff;
+  --c-primary-soft: #dcf0e6;
+  --c-warning: #d9930d;
+  --c-warning-soft: #fff1cc;
+  --c-warning-ink: #6b4500;
+  --c-danger: #b42318;
+  --c-danger-soft: #fde8e6;
+  --c-computed: #e2f3ea;
+  --c-computed-line: #9ccdb4;
+  --c-manual: #fff6dc;
+  --c-ring: #0d6a49;
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --c-bg: #0e1612;
+    --c-fg: #e7efe9;
+    --c-card: #141f1a;
+    --c-subtle: #1b2923;
+    --c-dim: #96a89e;
+    --c-line: #263630;
+    --c-primary: #3fb88a;
+    --c-primary-fg: #062219;
+    --c-primary-soft: #14312a;
+    --c-warning: #e7ac34;
+    --c-warning-soft: #33280e;
+    --c-warning-ink: #f1cd82;
+    --c-danger: #f0766d;
+    --c-danger-soft: #3a1b19;
+    --c-computed: #13291f;
+    --c-computed-line: #2d5a47;
+    --c-manual: #251f0e;
+    --c-ring: #3fb88a;
+  }
+}
+
+:root {
+  --background: var(--c-bg);
+  --foreground: var(--c-fg);
+  --paper: var(--c-bg);
+  --panel: var(--c-card);
+  --ink: var(--c-fg);
+  --muted: var(--c-dim);
+  --line: var(--c-line);
+  --accent: var(--c-primary);
+  --accent-soft: var(--c-primary-soft);
+  --input: var(--c-card);
+  --computed: var(--c-computed);
+  --computed-border: var(--c-computed-line);
+  --computed-ink: var(--c-primary);
+  --input-yellow: var(--c-manual);
+  --font-display: var(--font-ui);
+  --font-body: var(--font-ui);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--c-bg);
+  --color-foreground: var(--c-fg);
+  --color-card: var(--c-card);
+  --color-card-foreground: var(--c-fg);
+  --color-muted: var(--c-subtle);
+  --color-muted-foreground: var(--c-dim);
+  --color-border: var(--c-line);
+  --color-primary: var(--c-primary);
+  --color-primary-foreground: var(--c-primary-fg);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-warning-foreground: var(--c-warning-ink);
+  --color-destructive: var(--c-danger);
+  --color-destructive-soft: var(--c-danger-soft);
+  --color-computed: var(--c-computed);
+  --color-computed-border: var(--c-computed-line);
+  --color-manual: var(--c-manual);
+  --color-ring: var(--c-ring);
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-figures), ui-monospace, monospace;
+  --radius-lg: var(--radius);
+}
+
+html {
+  background: var(--c-bg);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body), "Segoe UI", sans-serif;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
+  text-rendering: optimizeLegibility;
 }
 
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+/* Figures: tabular so columns of money align */
+.num {
+  font-family: var(--font-figures), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Manual input: tint plus a leading marker so meaning is not color-only */
 .input-manual {
-  background: var(--input-yellow) !important;
+  background: var(--c-manual) !important;
+  box-shadow: inset 3px 0 0 var(--c-warning);
 }
 
-.font-display {
-  font-family: var(--font-display), Georgia, serif;
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--c-primary-soft);
+  color: var(--c-fg);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.rise {
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--c-subtle) 25%, var(--c-line) 50%, var(--c-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

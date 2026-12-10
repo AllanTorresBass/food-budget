@@ -1,174 +1,353 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { type FormEvent, useMemo, useState } from "react";
+import { useToast } from "@/components/toast";
 import {
+  Badge,
   Banner,
   Button,
   Computed,
+  ConfirmButton,
   Empty,
   Field,
   Input,
   PageHeader,
   Panel,
+  PanelTitle,
   Select,
+  Skeleton,
 } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
 import { formatMoney } from "@/lib/format";
-import { effectiveIngredientCost } from "@/lib/local-costing";
 import { recipeLineCost, roundMoney } from "@/lib/formulas";
+import { recipeDrift } from "@/lib/insights";
+import { effectiveIngredientCost } from "@/lib/local-costing";
+import type { RecipeFixed } from "@/types";
 
 type DraftLine = { ingredientId: string; qtyUsed: string };
 
+const blankLine = (): DraftLine => ({ ingredientId: "", qtyUsed: "" });
+const UNIT_LABEL = { g: "g", ml: "ml", unit: "u" } as const;
+
 export default function RecetasPage() {
-  const { state, saveRecipe, deleteRecipe } = useCosting();
+  const { state, hydrated, saveRecipe, deleteRecipe, recostRecipe } = useCosting();
+  const { toast } = useToast();
+
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [portions, setPortions] = useState("6");
-  const [lines, setLines] = useState<DraftLine[]>([{ ingredientId: "", qtyUsed: "" }]);
-  const [error, setError] = useState<string | null>(null);
+  const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
+  const [errors, setErrors] = useState<{ name?: string; portions?: string; lines?: string }>({});
+
+  const ingredientById = useMemo(
+    () => new Map(state.ingredients.map((i) => [i.id, i])),
+    [state.ingredients],
+  );
 
   const previewTotal = lines.reduce((sum, line) => {
-    const ing = state.ingredients.find((i) => i.id === line.ingredientId);
-    if (!ing || !line.qtyUsed) return sum;
-    return sum + recipeLineCost(effectiveIngredientCost(ing), Number(line.qtyUsed));
+    const ing = ingredientById.get(line.ingredientId);
+    const qty = Number(line.qtyUsed);
+    if (!ing || !(qty > 0)) return sum;
+    return sum + recipeLineCost(effectiveIngredientCost(ing), qty);
   }, 0);
-  const previewPortion =
-    Number(portions) > 0 ? roundMoney(previewTotal / Number(portions)) : 0;
+  const portionCount = Number(portions);
+  const previewPortion = portionCount > 0 ? roundMoney(previewTotal / portionCount) : 0;
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setPortions("6");
+    setLines([blankLine()]);
+    setErrors({});
+  }
+
+  function startEdit(recipe: RecipeFixed) {
+    setEditingId(recipe.id);
+    setName(recipe.name);
+    setPortions(String(recipe.portions));
+    setLines(recipe.lines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: String(l.qtyUsed) })));
+    setErrors({});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateLine(index: number, patch: Partial<DraftLine>) {
+    setLines((prev) => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)));
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
+    const found: typeof errors = {};
+    if (!name.trim()) found.name = "Escribe un nombre.";
+    if (!(portionCount > 0)) found.portions = "Debe ser mayor que 0.";
+
+    const filled = lines.filter((l) => l.ingredientId || l.qtyUsed);
+    const complete = filled.filter((l) => l.ingredientId && Number(l.qtyUsed) > 0);
+    const ids = complete.map((l) => l.ingredientId);
+    if (complete.length === 0) found.lines = "Agrega al menos un insumo con cantidad.";
+    else if (complete.length !== filled.length) found.lines = "Completa o quita las líneas vacías.";
+    else if (new Set(ids).size !== ids.length) found.lines = "Un insumo aparece más de una vez.";
+
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
     try {
-      const clean = lines.filter((l) => l.ingredientId && l.qtyUsed);
-      if (!clean.length) throw new Error("Agrega al menos un ingrediente del catálogo");
       saveRecipe({
+        id: editingId ?? undefined,
         name: name.trim(),
-        portions: Number(portions),
-        lines: clean.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: Number(l.qtyUsed) })),
+        portions: portionCount,
+        lines: complete.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: Number(l.qtyUsed) })),
       });
-      setName("");
-      setLines([{ ingredientId: "", qtyUsed: "" }]);
+      toast(editingId ? "Receta actualizada" : "Receta guardada");
+      resetForm();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
+      toast(err instanceof Error ? err.message : "No se pudo guardar", "error");
+    }
+  }
+
+  function onRecost(recipe: RecipeFixed) {
+    try {
+      recostRecipe(recipe.id);
+      toast(`Costos de ${recipe.name} actualizados`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "No se pudo actualizar", "error");
+    }
+  }
+
+  function onDelete(recipe: RecipeFixed) {
+    try {
+      deleteRecipe(recipe.id);
+      if (editingId === recipe.id) resetForm();
+      toast(`${recipe.name} eliminada`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "No se pudo eliminar", "error");
     }
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
-        title="Mi receta / ficha técnica"
-        subtitle="Selecciona insumos del catálogo (nunca escribas el nombre a mano). Usa la cantidad realmente empleada, no la comprada."
+        eyebrow="Paso 3"
+        title="Recetas y fichas técnicas"
+        subtitle="Elige insumos del catálogo y escribe la cantidad realmente usada, no la comprada. El costo por porción se calcula solo."
       />
       <Banner>
-        Errores frecuentes: 0,3 en vez de 300 g · unidades mezcladas · olvidar porciones · editar celdas verdes.
+        Errores frecuentes: escribir 0,3 en vez de 300 g, mezclar unidades, olvidar las porciones.
       </Banner>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Nueva ficha</h2>
-          <form className="grid gap-3" onSubmit={onSubmit}>
-            <Field label="Nombre de la receta">
-              <Input className="input-manual" required value={name} onChange={(e) => setName(e.target.value)} />
-            </Field>
-            <Field label="Porciones / unidades reales">
-              <Input className="input-manual" required type="number" min="0.0001" step="any" value={portions} onChange={(e) => setPortions(e.target.value)} />
-            </Field>
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Ingredientes</p>
-              {lines.map((line, idx) => (
-                <div key={idx} className="grid grid-cols-[1.4fr_0.8fr_auto] gap-2">
-                  <Select
-                    className="input-manual"
-                    value={line.ingredientId}
-                    onChange={(e) => {
-                      const next = [...lines];
-                      next[idx] = { ...next[idx], ingredientId: e.target.value };
-                      setLines(next);
-                    }}
-                  >
-                    <option value="">Insumo…</option>
-                    {state.ingredients.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.name} ({i.baseUnit})
-                      </option>
-                    ))}
-                  </Select>
-                  <Input
-                    className="input-manual"
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="Cantidad"
-                    value={line.qtyUsed}
-                    onChange={(e) => {
-                      const next = [...lines];
-                      next[idx] = { ...next[idx], qtyUsed: e.target.value };
-                      setLines(next);
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setLines(lines.filter((_, i) => i !== idx))}
-                  >
-                    ×
-                  </Button>
-                </div>
-              ))}
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setLines([...lines, { ingredientId: "", qtyUsed: "" }])}
-              >
-                + Línea
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Computed label="Costo total" value={formatMoney(previewTotal, state.controlCurrency)} />
-              <Computed label="Costo / porción" value={formatMoney(previewPortion, state.controlCurrency)} />
-            </div>
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit">Guardar receta</Button>
-          </form>
-        </Panel>
+      {hydrated && state.ingredients.length === 0 ? (
+        <Empty
+          action={
+            <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
+              Ir a insumos
+            </Link>
+          }
+        >
+          Primero registra tus insumos; las recetas se arman con ellos.
+        </Empty>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+          <Panel className="h-fit lg:sticky lg:top-6">
+            <PanelTitle aside={editingId ? <Badge tone="warning">Editando</Badge> : undefined}>
+              {editingId ? "Editar receta" : "Nueva receta"}
+            </PanelTitle>
+            <form className="grid gap-4" onSubmit={onSubmit} noValidate>
+              <Field label="Nombre de la receta" error={errors.name}>
+                <Input
+                  className="input-manual"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  aria-invalid={Boolean(errors.name)}
+                  autoComplete="off"
+                />
+              </Field>
+              <Field label="Porciones o unidades reales" error={errors.portions}>
+                <Input
+                  className="input-manual num"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={portions}
+                  onChange={(e) => setPortions(e.target.value)}
+                  aria-invalid={Boolean(errors.portions)}
+                />
+              </Field>
 
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Fichas guardadas</h2>
-          {state.recipes.length === 0 ? (
-            <Empty>Sin recetas. Carga el ejemplo o crea la primera.</Empty>
-          ) : (
-            <ul className="space-y-3">
-              {state.recipes.map((r) => (
-                <li key={r.id} className="rounded-xl border border-[var(--line)] p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold">{r.name}</p>
-                      <p className="text-xs text-[var(--muted)]">
-                        v{r.version} · {r.portions} porciones · {r.lines.length} líneas
-                      </p>
-                      <p className="mt-2 text-lg font-semibold text-[var(--accent)]">
-                        {formatMoney(r.portionCost, state.controlCurrency)} / porción
-                      </p>
+              <fieldset className="grid gap-2">
+                <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Ingredientes
+                </legend>
+                {lines.map((line, idx) => {
+                  const ing = ingredientById.get(line.ingredientId);
+                  const qty = Number(line.qtyUsed);
+                  return (
+                    <div key={idx} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-center gap-2">
+                      <Select
+                        aria-label={`Insumo de la línea ${idx + 1}`}
+                        className="input-manual"
+                        value={line.ingredientId}
+                        onChange={(e) => updateLine(idx, { ingredientId: e.target.value })}
+                      >
+                        <option value="">Insumo…</option>
+                        {state.ingredients.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.name} ({UNIT_LABEL[i.baseUnit]})
+                          </option>
+                        ))}
+                      </Select>
+                      <Input
+                        aria-label={`Cantidad de la línea ${idx + 1}`}
+                        className="input-manual num"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="any"
+                        placeholder={ing ? UNIT_LABEL[ing.baseUnit] : "Cant."}
+                        value={line.qtyUsed}
+                        onChange={(e) => updateLine(idx, { qtyUsed: e.target.value })}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Quitar línea ${idx + 1}`}
+                        disabled={lines.length === 1}
+                        onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
+                      >
+                        <X className="size-4" aria-hidden />
+                      </Button>
+                      {ing && qty > 0 ? (
+                        <p className="num col-span-3 -mt-1 text-xs text-muted-foreground">
+                          = {formatMoney(recipeLineCost(effectiveIngredientCost(ing), qty), state.controlCurrency)}
+                        </p>
+                      ) : null}
                     </div>
-                    <Button type="button" variant="ghost" onClick={() => deleteRecipe(r.id)}>
-                      Borrar
-                    </Button>
-                  </div>
-                  <ul className="mt-3 space-y-1 text-xs text-[var(--muted)]">
-                    {r.lines.map((l) => {
-                      const ing = state.ingredients.find((i) => i.id === l.ingredientId);
-                      return (
-                        <li key={l.id}>
-                          {ing?.name}: {l.qtyUsed} {ing?.baseUnit} → {formatMoney(l.lineCost, state.controlCurrency)}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+                  );
+                })}
+                {errors.lines ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    {errors.lines}
+                  </p>
+                ) : null}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => setLines((prev) => [...prev, blankLine()])}
+                >
+                  <Plus className="size-4" aria-hidden />
+                  Agregar línea
+                </Button>
+              </fieldset>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Computed label="Costo total" value={formatMoney(previewTotal, state.controlCurrency)} />
+                <Computed label="Costo / porción" value={formatMoney(previewPortion, state.controlCurrency)} />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" className="flex-1">
+                  {editingId ? "Guardar cambios" : "Guardar receta"}
+                </Button>
+                {editingId ? (
+                  <Button variant="secondary" onClick={resetForm}>
+                    Cancelar
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+          </Panel>
+
+          <Panel>
+            <PanelTitle aside={<span className="text-sm text-muted-foreground">{state.recipes.length} en total</span>}>
+              Fichas guardadas
+            </PanelTitle>
+            {!hydrated ? (
+              <div className="flex flex-col gap-3">
+                {[0, 1].map((i) => (
+                  <Skeleton key={i} className="h-32" />
+                ))}
+              </div>
+            ) : state.recipes.length === 0 ? (
+              <Empty>Aún no hay recetas. Crea la primera con el formulario.</Empty>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {state.recipes.map((recipe) => {
+                  const drift = recipeDrift(recipe, state.ingredients);
+                  const hasPrice = state.prices.some((p) => p.recipeId === recipe.id);
+                  return (
+                    <li key={recipe.id} className="rounded-lg border border-border p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground">{recipe.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Versión {recipe.version} · {recipe.portions} porciones · {recipe.lines.length} líneas
+                          </p>
+                        </div>
+                        <p className="num text-lg font-semibold text-primary">
+                          {formatMoney(recipe.portionCost, state.controlCurrency)}
+                          <span className="text-xs font-normal text-muted-foreground"> / porción</span>
+                        </p>
+                      </div>
+
+                      {drift.orphanLines > 0 ? (
+                        <p role="alert" className="mt-3 rounded-lg bg-destructive-soft px-3 py-2 text-sm text-foreground">
+                          {drift.orphanLines} línea(s) usan un insumo eliminado. Edita la receta para reemplazarlos.
+                        </p>
+                      ) : drift.staleLines > 0 ? (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-foreground">
+                          <span className="num">
+                            Costo actual {formatMoney(drift.currentPortionCost, state.controlCurrency)} por porción; esta ficha guarda {formatMoney(drift.storedPortionCost, state.controlCurrency)}.
+                          </span>
+                          <Button size="sm" onClick={() => onRecost(recipe)}>
+                            <RefreshCw className="size-4" aria-hidden />
+                            Actualizar costos
+                          </Button>
+                        </div>
+                      ) : null}
+
+                      <ul className="mt-3 flex flex-col gap-1 text-sm text-muted-foreground">
+                        {recipe.lines.map((l) => {
+                          const ing = ingredientById.get(l.ingredientId);
+                          return (
+                            <li key={l.id} className="flex justify-between gap-3">
+                              <span className="min-w-0 truncate">
+                                {ing?.name ?? "Insumo eliminado"} · <span className="num">{l.qtyUsed} {ing ? UNIT_LABEL[ing.baseUnit] : ""}</span>
+                              </span>
+                              <span className="num shrink-0">{formatMoney(l.lineCost, state.controlCurrency)}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                        <Button variant="secondary" size="sm" onClick={() => startEdit(recipe)}>
+                          <Pencil className="size-4" aria-hidden />
+                          Editar
+                        </Button>
+                        <Link
+                          href={`/precio?receta=${recipe.id}`}
+                          className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm font-medium text-foreground hover:bg-muted"
+                        >
+                          {hasPrice ? "Ver precio" : "Definir precio"}
+                        </Link>
+                        <span className="ml-auto">
+                          <ConfirmButton
+                            label="Eliminar"
+                            ariaLabel={`Eliminar ${recipe.name}${hasPrice ? " y sus precios" : ""}`}
+                            icon={<Trash2 className="size-4" aria-hidden />}
+                            onConfirm={() => onDelete(recipe)}
+                          />
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      )}
     </div>
   );
 }

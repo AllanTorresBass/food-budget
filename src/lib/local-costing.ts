@@ -54,16 +54,55 @@ export function emptyState(): CostingState {
     sales: [],
     variances: [],
     indirectExpenses: [],
+    events: [],
   };
+}
+
+const ARRAY_KEYS = [
+  "ingredients",
+  "yields",
+  "recipes",
+  "prices",
+  "purchases",
+  "movements",
+  "laborRates",
+  "sales",
+  "variances",
+  "indirectExpenses",
+  "events",
+] as const;
+
+/** Merges untrusted JSON over the empty state, keeping only well-typed top-level fields. */
+export function normalizeState(raw: unknown): CostingState {
+  const base = emptyState();
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new Error("Formato de datos inválido");
+  }
+  const input = raw as Record<string, unknown>;
+  const next: CostingState = { ...base };
+  if (typeof input.orgName === "string") next.orgName = input.orgName;
+  if (input.controlCurrency === "USD" || input.controlCurrency === "VES") {
+    next.controlCurrency = input.controlCurrency;
+  }
+  if (typeof input.businessModel === "string") {
+    next.businessModel = input.businessModel as CostingState["businessModel"];
+  }
+  for (const key of ARRAY_KEYS) {
+    const value = input[key];
+    if (Array.isArray(value)) (next[key] as unknown[]) = value;
+  }
+  return next;
 }
 
 export function loadState(): CostingState {
   if (typeof window === "undefined") return emptyState();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return emptyState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyState();
-    return { ...emptyState(), ...(JSON.parse(raw) as Partial<CostingState>) };
+    return normalizeState(JSON.parse(raw));
   } catch {
+    // Keep the unreadable payload so it can be recovered manually, then start clean.
+    localStorage.setItem(`${STORAGE_KEY}:corrupt-backup`, raw);
     return emptyState();
   }
 }
@@ -144,6 +183,33 @@ export function buildRecipe(
     portionCost: roundMoney(portionCost(total, portions)),
     version: 1,
   };
+}
+
+/** Rebuilds a recipe with current ingredient costs, keeping its id and bumping the version. */
+export function recostRecipe(recipe: RecipeFixed, ingredients: Ingredient[]): RecipeFixed {
+  const rebuilt = buildRecipe(
+    recipe.name,
+    recipe.portions,
+    recipe.lines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: l.qtyUsed })),
+    ingredients,
+  );
+  return { ...rebuilt, id: recipe.id, version: recipe.version + 1 };
+}
+
+/** Rebuilds a price scenario from its stored inputs against the recipe's current portion cost. */
+export function repriceScenario(scenario: PriceScenario, recipe: RecipeFixed): PriceScenario {
+  const rebuilt = buildPriceScenario({
+    recipeId: scenario.recipeId,
+    name: scenario.name,
+    portionIngredientCost: recipe.portionCost,
+    packagingPerPortion: scenario.packagingPerPortion,
+    otherDirectPerPortion: scenario.otherDirectPerPortion,
+    laborPerPortion: scenario.laborPerPortion,
+    targetMarginPct: scenario.targetMarginPct,
+    channel: scenario.channel,
+    channelFeePct: scenario.channelFeePct,
+  });
+  return { ...rebuilt, id: scenario.id };
 }
 
 export function buildPriceScenario(input: {
