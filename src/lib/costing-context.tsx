@@ -114,6 +114,7 @@ type CostingContextValue = {
     allocationBase: string;
     covers: string;
   }) => void;
+  deleteIndirect: (id: string) => void;
   loadExample: () => void;
   resetAll: () => void;
   /** Replaces all data from a JSON export. Throws on invalid input. */
@@ -589,6 +590,7 @@ export function CostingProvider({ children }: { children: ReactNode }) {
             return {
               id: crypto.randomUUID(),
               recipeId: l.recipeId,
+              recipeVersion: recipe.version,
               units: l.units,
               netUnitPrice: l.netUnitPrice,
               variableCostSnapshot: variable,
@@ -706,6 +708,23 @@ export function CostingProvider({ children }: { children: ReactNode }) {
                 entity: "indirect",
                 entityId: id,
                 summary: `Gasto indirecto: ${input.label}`,
+              },
+            ],
+          };
+        }),
+      deleteIndirect: (id) =>
+        mutate((s) => {
+          const row = s.indirectExpenses.find((x) => x.id === id);
+          if (!row) throw new Error("El gasto ya no existe");
+          return {
+            next: { ...s, indirectExpenses: s.indirectExpenses.filter((x) => x.id !== id) },
+            events: [
+              {
+                action: "indirect.deleted",
+                entity: "indirect",
+                entityId: id,
+                summary: `Gasto indirecto eliminado: ${row.label}`,
+                changes: [changeOf("monto", row.amount, null)],
               },
             ],
           };

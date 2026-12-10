@@ -19,6 +19,7 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui";
+import { presetFor } from "@/lib/business-presets";
 import { useCosting } from "@/lib/costing-context";
 import { formatMoney, formatPct } from "@/lib/format";
 import { priceFromMarginAndFees, roundMoney } from "@/lib/formulas";
@@ -61,6 +62,10 @@ function applyScenarioFields(
     setMargin: (v: string) => void;
     setFee: (v: string) => void;
   },
+  defaults: { margin: string; fee: string } = {
+    margin: DEFAULT_FORM.margin,
+    fee: DEFAULT_FORM.fee,
+  },
 ) {
   if (existing) {
     setters.setPackaging(String(existing.packagingPerPortion));
@@ -73,8 +78,8 @@ function applyScenarioFields(
   setters.setPackaging(DEFAULT_FORM.packaging);
   setters.setOther(DEFAULT_FORM.other);
   setters.setLabor(DEFAULT_FORM.labor);
-  setters.setMargin(DEFAULT_FORM.margin);
-  setters.setFee(DEFAULT_FORM.fee);
+  setters.setMargin(defaults.margin);
+  setters.setFee(defaults.fee);
 }
 
 function PrecioContent() {
@@ -94,6 +99,11 @@ function PrecioContent() {
   const [deepLinkApplied, setDeepLinkApplied] = useState(false);
 
   const recipe = state.recipes.find((r) => r.id === recipeId);
+  const preset = presetFor(state.businessModel);
+  const presetDefaults = {
+    margin: String(preset.suggestedMarginPct),
+    fee: String(preset.suggestedChannelFeePct),
+  };
   const marginN = Number(margin);
   const feeN = Number(fee);
   const rateProblem =
@@ -116,17 +126,25 @@ function PrecioContent() {
     setRecipeId(id);
     setError(null);
     if (!id) {
-      applyScenarioFields(undefined, fieldSetters);
+      setChannel(preset.suggestedChannel);
+      applyScenarioFields(undefined, fieldSetters, presetDefaults);
       return;
     }
-    applyScenarioFields(findScenario(id, ch), fieldSetters);
+    const existing = findScenario(id, ch) ?? findScenario(id, preset.suggestedChannel);
+    if (existing) {
+      setChannel(existing.channel);
+      applyScenarioFields(existing, fieldSetters, presetDefaults);
+      return;
+    }
+    setChannel(preset.suggestedChannel);
+    applyScenarioFields(undefined, fieldSetters, presetDefaults);
   }
 
   function onChannelChange(next: SalesChannel) {
     setChannel(next);
     setError(null);
     if (recipeId) {
-      applyScenarioFields(findScenario(recipeId, next), fieldSetters);
+      applyScenarioFields(findScenario(recipeId, next), fieldSetters, presetDefaults);
     }
   }
 

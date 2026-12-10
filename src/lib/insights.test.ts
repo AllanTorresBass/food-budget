@@ -11,7 +11,9 @@ import {
 describe("insights", () => {
   it("flags a recipe as stale when an ingredient cost changes, then clears after recost", () => {
     const state = seedPancakeExample();
-    expect(computeInsights(state).filter((i) => i.severity !== "info")).toHaveLength(0);
+    expect(
+      computeInsights(state).filter((i) => i.severity !== "info" && i.id !== "owner-labor-missing"),
+    ).toHaveLength(0);
 
     const harina = state.ingredients[0];
     state.ingredients[0] = { ...harina, packPrice: harina.packPrice * 2, unitCost: harina.unitCost * 2 };

@@ -145,6 +145,8 @@ export type SaleRecord = {
   lines: {
     id: string;
     recipeId: string;
+    /** Recipe version at sale time so historical COGS keeps the ficha used. */
+    recipeVersion: number;
     units: number;
     netUnitPrice: number;
     variableCostSnapshot: number;

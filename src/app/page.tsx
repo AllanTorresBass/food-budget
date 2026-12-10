@@ -8,6 +8,8 @@ import { DataTools } from "@/components/home/data-tools";
 import { Journey } from "@/components/home/journey";
 import { useToast } from "@/components/toast";
 import { Badge, Button, Empty, Field, Input, PageHeader, Panel, PanelTitle, Select, Skeleton, Stat } from "@/components/ui";
+import { foodCostSnapshot, replacementCostAlerts } from "@/lib/analytics";
+import { presetFor } from "@/lib/business-presets";
 import { useCosting } from "@/lib/costing-context";
 import { formatMoney, formatPct } from "@/lib/format";
 import { computeInsights, computeJourney, nextJourneyStep } from "@/lib/insights";
@@ -47,6 +49,9 @@ export default function HomePage() {
   const insights = useMemo(() => computeInsights(state), [state]);
   const journey = useMemo(() => computeJourney(state), [state]);
   const next = nextJourneyStep(journey);
+  const foodCost = useMemo(() => foodCostSnapshot(state), [state]);
+  const replacement = useMemo(() => replacementCostAlerts(state), [state]);
+  const preset = presetFor(state.businessModel);
 
   if (!hydrated) return <LoadingState />;
 
@@ -114,9 +119,44 @@ export default function HomePage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Insumos" value={state.ingredients.length} />
         <Stat label="Recetas" value={state.recipes.length} />
-        <Stat label="Precios definidos" value={state.prices.length} />
-        <Stat label="Compras" value={state.purchases.length} />
+        <Stat
+          label="Food Cost %"
+          value={foodCost.foodCostPct != null ? formatPct(foodCost.foodCostPct, 1) : "—"}
+          hint={
+            foodCost.netSales > 0
+              ? `COGS ${formatMoney(foodCost.cogs, currency, 2)} / ventas ${formatMoney(foodCost.netSales, currency, 2)}`
+              : "Registra ventas e inventario"
+          }
+        />
+        <Stat
+          label="Contribución"
+          value={formatMoney(foodCost.contribution, currency, 2)}
+          hint="antes de gastos fijos"
+        />
       </div>
+
+      <Panel>
+        <PanelTitle aside={<Link href="/caso" className="text-sm font-medium text-primary hover:underline">Caso guiado</Link>}>
+          Preset: {preset.label}
+        </PanelTitle>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {preset.blurb} Margen orientativo {preset.suggestedMarginPct}%
+          {preset.suggestedChannelFeePct > 0
+            ? ` · canal ${preset.suggestedChannel} con fee ${preset.suggestedChannelFeePct}%`
+            : ` · canal ${preset.suggestedChannel}`}
+          . Enfoque: {preset.focus.join(", ")}.
+        </p>
+        {replacement.length > 0 ? (
+          <ul className="mt-3 space-y-1 text-sm text-warning-foreground">
+            {replacement.slice(0, 3).map((a) => (
+              <li key={a.ingredientId}>
+                {a.name}: última compra {formatPct(a.changePct, 1)} vs costo de catálogo — revisa
+                costo de reposición.
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Panel>
 
       <AttentionList insights={insights} />
 

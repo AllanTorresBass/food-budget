@@ -19,6 +19,7 @@ function sale(channel: SaleRecord["channel"], lines: [string, number, number, nu
     lines: lines.map(([recipeId, units, price, cost]) => ({
       id: crypto.randomUUID(),
       recipeId,
+      recipeVersion: 1,
       units,
       netUnitPrice: price,
       variableCostSnapshot: cost,

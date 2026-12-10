@@ -1,3 +1,4 @@
+import { replacementCostAlerts } from "./analytics";
 import { roundMoney } from "./formulas";
 import { effectiveIngredientCost } from "./local-costing";
 import type { CostingState, Ingredient, PriceScenario, RecipeFixed } from "@/types";
@@ -125,6 +126,26 @@ export function computeInsights(state: CostingState): Insight[] {
         href: "/insumos",
       });
     }
+  }
+
+  for (const alert of replacementCostAlerts(state).slice(0, 5)) {
+    insights.push({
+      id: `replacement:${alert.ingredientId}`,
+      severity: "warning",
+      title: `${alert.name}: costo de reposición`,
+      detail: `La última compra se movió ${alert.changePct}% respecto al catálogo. Actualiza el empaque o usa costo de reposición.`,
+      href: "/compras",
+    });
+  }
+
+  if (state.laborRates.length === 0 && state.prices.length > 0) {
+    insights.push({
+      id: "owner-labor-missing",
+      severity: "warning",
+      title: "Sin mano de obra valorada",
+      detail: "El badge de rentable no aplica si el dueño trabaja gratis. Define al menos una tarifa.",
+      href: "/mano-obra",
+    });
   }
 
   const rank: Record<InsightSeverity, number> = { critical: 0, warning: 1, info: 2 };

@@ -75,9 +75,13 @@ pnpm check:hygiene  # no console.* / any
 | `/compras` | Compras multimoneda |
 | `/inventario` | Movimientos y COGS |
 | `/mano-obra` | Hora productiva |
+| `/gastos` | Gastos indirectos |
+| `/bebidas` | Jigger / shot / copa |
+| `/procesos` | Transformación multi-etapa |
 | `/ventas` | Contribución |
 | `/menu` | Ingeniería de menú |
 | `/auditoria` | Teórico vs real |
+| `/caso` | Caso guiado integrado |
 | `/ejemplo` | Caso panquecas |
 | `/docs` | Índice de docs |
 
