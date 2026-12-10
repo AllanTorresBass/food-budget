@@ -1,138 +1,82 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import {
-  Banner,
-  Button,
-  Empty,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-} from "@/components/ui";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { PurchaseForm } from "@/components/compras/purchase-form";
+import { PurchaseHistory } from "@/components/compras/purchase-history";
+import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
-import { formatMoney } from "@/lib/format";
-import type { Currency } from "@/lib/local-costing";
+import { formatMoney, formatRelativeDays } from "@/lib/format";
+import { purchaseTotalControl } from "@/lib/purchases";
 
 export default function ComprasPage() {
-  const { state, addPurchase } = useCosting();
-  const [supplier, setSupplier] = useState("");
-  const [invoiceCurrency, setInvoiceCurrency] = useState<Currency>(state.controlCurrency);
-  const [rate, setRate] = useState("1");
-  const [rateSource, setRateSource] = useState("");
-  const [ingredientId, setIngredientId] = useState("");
-  const [qty, setQty] = useState("");
-  const [unitPrice, setUnitPrice] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const { state, hydrated } = useCosting();
+  const control = state.controlCurrency;
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      if (!ingredientId) throw new Error("Selecciona un insumo");
-      addPurchase({
-        supplier: supplier || undefined,
-        invoiceCurrency,
-        exchangeRate: Number(rate),
-        rateSource: rateSource || undefined,
-        lines: [
-          {
-            ingredientId,
-            qty: Number(qty),
-            unitPriceOriginal: Number(unitPrice),
-          },
-        ],
-      });
-      setQty("");
-      setUnitPrice("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
-    }
-  }
+  const spent = state.purchases.reduce((s, p) => s + purchaseTotalControl(p), 0);
+  const suppliers = new Set(state.purchases.map((p) => p.supplier).filter(Boolean)).size;
+  const last = state.purchases.reduce<string | undefined>(
+    (latest, p) => (!latest || p.purchasedAt > latest ? p.purchasedAt : latest),
+    undefined,
+  );
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
+        eyebrow="Operación"
         title="Compras"
-        subtitle="Registra moneda original, tasa, fuente y costo final. Nunca borres el dato de factura ni conviertas sin rastro."
+        subtitle="Registra lo que pagaste, en qué moneda y con qué tasa. Cada compra actualiza el costo del insumo y deja el rastro para justificarlo."
+        actions={
+          <Link href="/inventario" className={linkButtonClass.secondary}>
+            Ver inventario
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        }
       />
-      <Banner>
-        Multimoneda VE: conserva moneda de factura + tasa + fuente. Actualiza el costo unitario del catálogo con el costo de control.
-      </Banner>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <form className="grid gap-3" onSubmit={onSubmit}>
-            <Field label="Proveedor">
-              <Input className="input-manual" value={supplier} onChange={(e) => setSupplier(e.target.value)} />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Moneda factura">
-                <Select className="input-manual" value={invoiceCurrency} onChange={(e) => setInvoiceCurrency(e.target.value as Currency)}>
-                  <option value="USD">USD</option>
-                  <option value="VES">VES</option>
-                </Select>
-              </Field>
-              <Field label="Tasa → control">
-                <Input className="input-manual" type="number" min="0" step="any" value={rate} onChange={(e) => setRate(e.target.value)} />
-              </Field>
-            </div>
-            <Field label="Fuente de la tasa">
-              <Input className="input-manual" value={rateSource} onChange={(e) => setRateSource(e.target.value)} placeholder="Banco / plataforma / efectivo" />
-            </Field>
-            <Field label="Insumo">
-              <Select className="input-manual" required value={ingredientId} onChange={(e) => setIngredientId(e.target.value)}>
-                <option value="">Seleccionar…</option>
-                {state.ingredients.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Cantidad">
-                <Input className="input-manual" type="number" min="0" step="any" required value={qty} onChange={(e) => setQty(e.target.value)} />
-              </Field>
-              <Field label="Precio unitario original">
-                <Input className="input-manual" type="number" min="0" step="any" required value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
-              </Field>
-            </div>
-            {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit">Registrar compra</Button>
-          </form>
-        </Panel>
+      {!hydrated ? (
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-96" />
+        </div>
+      ) : state.ingredients.length === 0 ? (
+        <Empty
+          action={
+            <Link href="/insumos" className={linkButtonClass.primary}>
+              Registrar un insumo
+            </Link>
+          }
+        >
+          Para registrar una compra primero necesitas al menos un insumo en tu catálogo.
+        </Empty>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Compras" value={state.purchases.length} hint="facturas registradas" />
+            <Stat label="Gasto acumulado" value={formatMoney(spent, control, 2)} hint={`en ${control}`} />
+            <Stat label="Proveedores" value={suppliers} hint="con nombre registrado" />
+            <Stat
+              label="Última compra"
+              value={last ? formatRelativeDays(last) : "—"}
+              hint={last ? undefined : "aún sin registros"}
+            />
+          </div>
 
-        <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Historial</h2>
-          {state.purchases.length === 0 ? (
-            <Empty>Sin compras registradas.</Empty>
-          ) : (
-            <ul className="space-y-3">
-              {state.purchases.map((p) => (
-                <li key={p.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
-                  <p className="font-semibold">
-                    {p.supplier || "Sin proveedor"} · {p.invoiceCurrency} × {p.exchangeRate}
-                  </p>
-                  {p.rateSource ? <p className="text-xs text-[var(--muted)]">Fuente: {p.rateSource}</p> : null}
-                  <ul className="mt-2 space-y-1 text-xs">
-                    {p.lines.map((l) => {
-                      const ing = state.ingredients.find((i) => i.id === l.ingredientId);
-                      return (
-                        <li key={l.id}>
-                          {ing?.name}: {l.qty} · orig {formatMoney(l.lineTotalOriginal, p.invoiceCurrency)} → control{" "}
-                          {formatMoney(l.lineTotalControl, state.controlCurrency)}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+          <Banner>
+            Guardamos la moneda original, la tasa y la fuente de cada factura. El costo unitario del
+            catálogo se actualiza con el total convertido a {control}.
+          </Banner>
+
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+            <PurchaseForm />
+            <PurchaseHistory />
+          </div>
+        </>
+      )}
     </div>
   );
 }

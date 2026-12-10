@@ -1,124 +1,130 @@
 "use client";
 
-import { Banner, Empty, PageHeader, Panel } from "@/components/ui";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { CogsBridge } from "@/components/inventario/cogs-bridge";
+import { MovementsList } from "@/components/inventario/movements-list";
+import { StockTable } from "@/components/inventario/stock-table";
+import { Banner, Empty, PageHeader, Panel, Segmented, Skeleton, linkButtonClass } from "@/components/ui";
 import { useCosting } from "@/lib/costing-context";
-import { formatMoney } from "@/lib/format";
-import { periodicCogs } from "@/lib/formulas";
+import { buildStock, summarizeStock } from "@/lib/inventory";
+
+type View = "stock" | "moves";
 
 export default function InventarioPage() {
-  const { state } = useCosting();
+  const { state, hydrated } = useCosting();
+  const [view, setView] = useState<View>("stock");
 
-  const byIngredient = state.ingredients.map((ing) => {
-    const moves = state.movements.filter((m) => m.ingredientId === ing.id);
-    const purchases = moves
-      .filter((m) => m.type === "purchase" || m.type === "transfer_in")
-      .reduce((s, m) => s + m.qty, 0);
-    const outs = moves
-      .filter((m) =>
-        ["sale_consume", "courtesy", "waste", "transfer_out", "internal_use"].includes(m.type),
-      )
-      .reduce((s, m) => s + m.qty, 0);
-    const onHand = purchases - outs;
-    const purchaseValue = moves
-      .filter((m) => m.type === "purchase")
-      .reduce((s, m) => s + m.qty * m.unitCostSnapshot, 0);
-    return { ing, purchases, outs, onHand, purchaseValue, moves: moves.length };
-  });
-
-  const totalPurchases = byIngredient.reduce((s, x) => s + x.purchaseValue, 0);
-  const closingValue = byIngredient.reduce(
-    (s, x) => s + Math.max(0, x.onHand) * x.ing.unitCost,
-    0,
-  );
-  const cogs = periodicCogs(0, totalPurchases, closingValue);
+  const rows = useMemo(() => buildStock(state.ingredients, state.movements), [state.ingredients, state.movements]);
+  const summary = useMemo(() => summarizeStock(rows, state.movements), [rows, state.movements]);
+  const negatives = rows.filter((r) => r.status === "negative");
 
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
+        eyebrow="Operación"
         title="Inventario y costo de ventas"
-        subtitle="COGS = inventario inicial + compras netas − inventario final. Separa cortesías, desperdicios y transferencias."
+        subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las cortesías, desperdicios y transferencias se separan para que el costo real no se mezcle."
+        actions={
+          <Link href="/compras" className={linkButtonClass.primary}>
+            <Plus className="size-4" aria-hidden />
+            Registrar compra
+          </Link>
+        }
       />
-      <Banner>
-        Teórico vs físico: una diferencia puede ser sobreporcionado, error de registro, merma no documentada o ficha desactualizada — investiga antes de ajustar.
-      </Banner>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Panel>
-          <p className="text-xs uppercase text-[var(--muted)]">Compras (valor)</p>
-          <p className="mt-1 text-2xl font-semibold">{formatMoney(totalPurchases, state.controlCurrency)}</p>
-        </Panel>
-        <Panel>
-          <p className="text-xs uppercase text-[var(--muted)]">Existencia estimada</p>
-          <p className="mt-1 text-2xl font-semibold">{formatMoney(closingValue, state.controlCurrency)}</p>
-        </Panel>
-        <Panel>
-          <p className="text-xs uppercase text-[var(--muted)]">COGS estimado*</p>
-          <p className="mt-1 text-2xl font-semibold">{formatMoney(cogs, state.controlCurrency)}</p>
-          <p className="mt-1 text-[10px] text-[var(--muted)]">*Asume inventario inicial 0</p>
-        </Panel>
-      </div>
+      {!hydrated ? (
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-40" />
+          <Skeleton className="h-80" />
+        </div>
+      ) : state.ingredients.length === 0 ? (
+        <Empty
+          action={
+            <Link href="/insumos" className={linkButtonClass.primary}>
+              Registrar un insumo
+            </Link>
+          }
+        >
+          El inventario se construye a partir de tus insumos. Registra el primero y luego tus compras.
+        </Empty>
+      ) : (
+        <>
+          <CogsBridge summary={summary} currency={state.controlCurrency} />
 
-      <Panel className="mt-6">
-        <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Por insumo</h2>
-        {byIngredient.length === 0 ? (
-          <Empty>Sin insumos ni movimientos.</Empty>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--line)] text-xs uppercase text-[var(--muted)]">
-                  <th className="py-2">Insumo</th>
-                  <th>Entradas</th>
-                  <th>Salidas</th>
-                  <th>Saldo</th>
-                  <th>Movs</th>
-                </tr>
-              </thead>
-              <tbody>
-                {byIngredient.map((row) => (
-                  <tr key={row.ing.id} className="border-b border-[var(--line)]/60">
-                    <td className="py-2 font-medium">{row.ing.name}</td>
-                    <td>
-                      {row.purchases} {row.ing.baseUnit}
-                    </td>
-                    <td>
-                      {row.outs} {row.ing.baseUnit}
-                    </td>
-                    <td className="font-mono">
-                      {row.onHand} {row.ing.baseUnit}
-                    </td>
-                    <td>{row.moves}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+          {negatives.length > 0 ? (
+            <Banner tone="danger">
+              {negatives.length === 1
+                ? `${negatives[0].ingredient.name} tiene saldo negativo.`
+                : `${negatives.length} insumos tienen saldo negativo: ${negatives
+                    .slice(0, 3)
+                    .map((r) => r.ingredient.name)
+                    .join(", ")}${negatives.length > 3 ? "…" : ""}.`}{" "}
+              Salió más de lo que registraste como entrada. Revisa compras o salidas antes de confiar en el
+              costo de ventas.
+            </Banner>
+          ) : null}
 
-      <Panel className="mt-6">
-        <h2 className="mb-3 font-[family-name:var(--font-display)] text-xl">Movimientos recientes</h2>
-        {state.movements.length === 0 ? (
-          <Empty>Los movimientos se crean al registrar compras (y más adelante ventas/mermas).</Empty>
-        ) : (
-          <ul className="space-y-2 text-sm">
-            {state.movements.slice(0, 20).map((m) => {
-              const ing = state.ingredients.find((i) => i.id === m.ingredientId);
-              return (
-                <li key={m.id} className="flex justify-between gap-3 border-b border-[var(--line)]/50 py-2">
-                  <span>
-                    <span className="font-medium">{ing?.name}</span> · {m.type}
-                    {m.notes ? ` — ${m.notes}` : ""}
-                  </span>
-                  <span className="font-mono text-xs">
-                    {m.qty} · {formatMoney(m.unitCostSnapshot, state.controlCurrency)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Panel>
+          {state.movements.length === 0 ? (
+            <Banner>
+              Aún no hay movimientos. Registra una compra y las existencias se actualizan solas.{" "}
+              <Link href="/compras" className="font-medium text-primary underline underline-offset-2">
+                Ir a compras
+              </Link>
+            </Banner>
+          ) : null}
+
+          <Panel>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                label="Vista del inventario"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "stock", label: `Existencias (${rows.length})` },
+                  { value: "moves", label: `Movimientos (${state.movements.length})` },
+                ]}
+              />
+              {summary.untrackedCount > 0 && view === "stock" ? (
+                <p className="text-xs text-muted-foreground">
+                  {summary.untrackedCount} insumo{summary.untrackedCount === 1 ? "" : "s"} sin movimientos
+                </p>
+              ) : null}
+            </div>
+            {view === "stock" ? (
+              <StockTable rows={rows} currency={state.controlCurrency} />
+            ) : (
+              <MovementsList
+                movements={state.movements}
+                ingredients={state.ingredients}
+                currency={state.controlCurrency}
+              />
+            )}
+          </Panel>
+
+          <details className="group rounded-xl border border-border bg-card p-4 text-sm">
+            <summary className="cursor-pointer list-none font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              Cómo leer estos números
+            </summary>
+            <ul className="mt-3 flex flex-col gap-2 leading-relaxed text-muted-foreground">
+              <li>
+                <span className="font-medium text-foreground">COGS</span> = inventario inicial + compras −
+                inventario final. Hoy asume que empezaste en cero.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Existencia</span> se valora al costo unitario
+                actual de cada insumo, y los saldos negativos cuentan como cero.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Teórico vs. físico:</span> una diferencia puede
+                ser sobreporcionado, error de registro, merma no documentada o ficha desactualizada.
+                Investiga antes de ajustar.
+              </li>
+            </ul>
+          </details>
+        </>
+      )}
     </div>
   );
 }
