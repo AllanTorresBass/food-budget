@@ -173,6 +173,37 @@ export type IndirectExpense = {
   covers: string;
 };
 
+export type ActivityEntity =
+  | "ingredient"
+  | "recipe"
+  | "price"
+  | "purchase"
+  | "yield"
+  | "labor"
+  | "sale"
+  | "variance"
+  | "indirect"
+  | "system";
+
+export type ActivityChange = {
+  field: string;
+  before: string | number | null;
+  after: string | number | null;
+};
+
+/** Append-only record of who/when/where/what/why for every mutation. */
+export type ActivityEvent = {
+  id: string;
+  at: string;
+  action: string;
+  entity: ActivityEntity;
+  entityId?: string;
+  summary: string;
+  route: string;
+  reason?: string;
+  changes?: ActivityChange[];
+};
+
 export type CostingState = {
   orgName: string;
   controlCurrency: Currency;
@@ -187,4 +218,5 @@ export type CostingState = {
   sales: SaleRecord[];
   variances: CostVariance[];
   indirectExpenses: IndirectExpense[];
+  events: ActivityEvent[];
 };

@@ -1,37 +1,50 @@
+"use client";
+
+import { Check, X } from "lucide-react";
 import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export interface PageHeaderProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   actions?: ReactNode;
   className?: string;
 }
 
-export function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, eyebrow, actions, className }: PageHeaderProps) {
   return (
     <header
       className={cn(
-        "mb-8 flex flex-col gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-end sm:justify-between",
+        "rise mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div>
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-          Food Budget
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
-        {subtitle ? <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">{subtitle}</p> : null}
+        {subtitle ? (
+          <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+            {subtitle}
+          </p>
+        ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -43,14 +56,26 @@ export interface PanelProps {
 
 export function Panel({ children, className }: PanelProps) {
   return (
-    <section
-      className={cn(
-        "rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-[0_1px_0_rgba(20,30,20,0.04)]",
-        className,
-      )}
-    >
+    <section className={cn("rounded-xl border border-border bg-card p-5", className)}>
       {children}
     </section>
+  );
+}
+
+export function PanelTitle({
+  children,
+  aside,
+  className,
+}: {
+  children: ReactNode;
+  aside?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-4 flex items-center justify-between gap-3", className)}>
+      <h2 className="text-base font-semibold text-foreground">{children}</h2>
+      {aside}
+    </div>
   );
 }
 
@@ -61,73 +86,141 @@ export interface LabelProps {
 
 export function Label({ children, className }: LabelProps) {
   return (
-    <label
+    <span
       className={cn(
-        "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]",
+        "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground",
         className,
       )}
     >
       {children}
-    </label>
+    </span>
   );
 }
 
+const controlBase =
+  "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-muted-foreground/40 focus:border-ring disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-destructive";
+
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      {...props}
-      className={cn(
-        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] placeholder:text-[var(--muted)] focus:ring-2",
-        className,
-      )}
-    />
-  );
+  return <input {...props} className={cn(controlBase, className)} />;
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={cn(
-        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2",
-        className,
-      )}
-    />
-  );
+  return <select {...props} className={cn(controlBase, className)} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      {...props}
-      className={cn(
-        "w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2",
-        className,
-      )}
-    />
-  );
+  return <textarea {...props} className={cn(controlBase, className)} />;
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "danger" | "ghost";
+  size?: "md" | "sm";
 }
 
-export function Button({ variant = "primary", className, ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  size = "md",
+  type = "button",
+  className,
+  ...props
+}: ButtonProps) {
   const styles = {
-    primary: "bg-[var(--accent)] text-white hover:brightness-110",
-    secondary: "bg-[var(--ink)] text-[var(--paper)] hover:opacity-90",
-    danger: "bg-[#9b2c2c] text-white hover:brightness-110",
-    ghost: "bg-transparent text-[var(--ink)] hover:bg-black/5",
+    primary: "bg-primary text-primary-foreground hover:brightness-110",
+    secondary: "border border-border bg-card text-foreground hover:bg-muted",
+    danger: "bg-destructive text-background hover:brightness-110",
+    ghost: "bg-transparent text-foreground hover:bg-muted",
   }[variant];
+  const sizes = { md: "h-10 px-4 text-sm", sm: "h-8 px-3 text-sm" }[size];
   return (
     <button
       {...props}
+      type={type}
       className={cn(
-        "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium transition-[filter,background-color] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50",
+        sizes,
         styles,
         className,
       )}
     />
+  );
+}
+
+export interface ConfirmButtonProps {
+  onConfirm: () => void;
+  label: string;
+  ariaLabel: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  title?: string;
+}
+
+/** Two-step destructive action: first click arms, second click confirms. */
+export function ConfirmButton({
+  onConfirm,
+  label,
+  ariaLabel,
+  icon,
+  disabled,
+  title,
+}: ConfirmButtonProps) {
+  const [armed, setArmed] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  function arm() {
+    setArmed(true);
+    timer.current = setTimeout(() => setArmed(false), 4000);
+  }
+
+  if (!armed) {
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={ariaLabel}
+        title={title}
+        disabled={disabled}
+        onClick={arm}
+        className="text-muted-foreground hover:text-destructive"
+      >
+        {icon}
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1" role="group" aria-label={`Confirmar: ${ariaLabel}`}>
+      <Button
+        variant="danger"
+        size="sm"
+        onClick={() => {
+          if (timer.current) clearTimeout(timer.current);
+          setArmed(false);
+          onConfirm();
+        }}
+        autoFocus
+      >
+        <Check className="size-4" aria-hidden />
+        Confirmar
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label="Cancelar"
+        onClick={() => {
+          if (timer.current) clearTimeout(timer.current);
+          setArmed(false);
+        }}
+      >
+        <X className="size-4" aria-hidden />
+      </Button>
+    </span>
   );
 }
 
@@ -141,44 +234,54 @@ export function Computed({ label, value, className }: ComputedProps) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-[var(--computed-border)] bg-[var(--computed)] px-3 py-2",
+        "rounded-lg border border-computed-border bg-computed px-3 py-2 shadow-[inset_3px_0_0_var(--c-primary)]",
         className,
       )}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--computed-ink)]">{label}</p>
-      <p className="font-mono text-sm font-semibold text-[var(--ink)]">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{label}</p>
+      <p className="num text-sm font-semibold text-foreground">{value}</p>
     </div>
   );
 }
 
 export interface BannerProps {
   children: ReactNode;
-  tone?: "info" | "warn";
+  tone?: "info" | "warn" | "danger";
   className?: string;
 }
 
 export function Banner({ children, tone = "info", className }: BannerProps) {
-  const cls =
-    tone === "warn"
-      ? "border-[#c47a12]/40 bg-[#fff6e8] text-[#7a4a00]"
-      : "border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--ink)]";
-  return <div className={cn("rounded-xl border px-4 py-3 text-sm", cls, className)}>{children}</div>;
+  const cls = {
+    info: "border-primary/30 bg-primary-soft text-foreground",
+    warn: "border-warning/50 bg-warning-soft text-warning-foreground",
+    danger: "border-destructive/40 bg-destructive-soft text-foreground",
+  }[tone];
+  return (
+    <div
+      role={tone === "info" ? "note" : "alert"}
+      className={cn("rounded-xl border px-4 py-3 text-sm leading-relaxed", cls, className)}
+    >
+      {children}
+    </div>
+  );
 }
 
 export interface EmptyProps {
   children: ReactNode;
   className?: string;
+  action?: ReactNode;
 }
 
-export function Empty({ children, className }: EmptyProps) {
+export function Empty({ children, className, action }: EmptyProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-dashed border-[var(--line)] px-4 py-10 text-center text-sm text-[var(--muted)]",
+        "flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground",
         className,
       )}
     >
-      {children}
+      <p className="max-w-sm text-pretty">{children}</p>
+      {action}
     </div>
   );
 }
@@ -187,13 +290,91 @@ export interface FieldProps {
   label: string;
   children: ReactNode;
   className?: string;
+  hint?: string;
+  error?: string | null;
 }
 
-export function Field({ label, children, className }: FieldProps) {
+/** The control is nested inside the label so it is associated without ids. */
+export function Field({ label, children, className, hint, error }: FieldProps) {
   return (
-    <div className={className}>
+    <label className={cn("block", className)}>
       <Label>{label}</Label>
       {children}
+      {error ? (
+        <span role="alert" className="mt-1 block text-xs text-destructive">
+          {error}
+        </span>
+      ) : hint ? (
+        <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>
+      ) : null}
+    </label>
+  );
+}
+
+export function Stat({
+  label,
+  value,
+  hint,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("rounded-xl border border-border bg-card p-4", className)}>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="num mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
+  );
+}
+
+export function Badge({
+  children,
+  tone = "neutral",
+  className,
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "primary" | "warning" | "danger";
+  className?: string;
+}) {
+  const cls = {
+    neutral: "bg-muted text-muted-foreground",
+    primary: "bg-primary-soft text-primary",
+    warning: "bg-warning-soft text-warning-foreground",
+    danger: "bg-destructive-soft text-destructive",
+  }[tone];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
+        cls,
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("skeleton rounded-lg", className)} />;
+}
+
+/** Explains the input color language once, with text and markers (not color alone). */
+export function Legend({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground", className)}>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-3 w-3 rounded-sm bg-manual shadow-[inset_3px_0_0_var(--c-warning)] ring-1 ring-border" />
+        Dato manual (lo escribes tú)
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-3 w-3 rounded-sm bg-computed shadow-[inset_3px_0_0_var(--c-primary)] ring-1 ring-border" />
+        Cálculo automático
+      </span>
+    </p>
   );
 }

@@ -22,6 +22,7 @@
     "better-auth": "^1.7.30",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.89.0",
     "nanoid": "^6.0.2",
     "next": "16.5.1",
     "react": "19.3.1",
