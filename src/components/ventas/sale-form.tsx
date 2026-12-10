@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/toast";
 import { Badge, Button, Computed, Field, Input, Legend, Panel, PanelTitle, Select } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useVentas } from "@/hooks/use-ventas";
 import { formatMoney, formatPct } from "@/lib/format";
 import {
   CHANNEL_LABELS,
@@ -26,7 +26,7 @@ function newLine(): SaleDraftLine {
 }
 
 export function SaleForm() {
-  const { state, addSale } = useCosting();
+  const { state, addSale } = useVentas();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const control = state.controlCurrency;

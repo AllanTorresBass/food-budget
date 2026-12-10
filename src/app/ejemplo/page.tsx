@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Banner, Button, ConfirmButton, PageHeader, Panel } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import { formatMoney } from "@/lib/format";
 
 export default function EjemploPage() {
-  const { state, loadExample } = useCosting();
+  const { state, loadExample } = useSession();
   const recipe = state.recipes.find((r) => r.name.includes("panquecas")) ?? state.recipes[0];
   const price = recipe ? state.prices.find((p) => p.recipeId === recipe.id) : undefined;
   const hasData = state.ingredients.length + state.recipes.length > 0;

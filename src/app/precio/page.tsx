@@ -20,11 +20,11 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { presetFor } from "@/lib/business-presets";
-import { useCosting } from "@/lib/costing-context";
+import { usePrecio } from "@/hooks/use-precio";
+import { roundDisplay } from "@/lib/format";
 import { formatMoney, formatPct } from "@/lib/format";
-import { priceFromMarginAndFees, roundMoney } from "@/lib/formulas";
 import { scenarioIsStale } from "@/lib/insights";
-import type { PriceScenario, SalesChannel } from "@/lib/local-costing";
+import type { PriceScenario, SalesChannel } from "@/types";
 
 const CHANNELS: { value: SalesChannel; label: string }[] = [
   { value: "mostrador", label: "Mostrador / presencial" },
@@ -83,7 +83,7 @@ function applyScenarioFields(
 }
 
 function PrecioContent() {
-  const { state, hydrated, savePrice, repriceScenario } = useCosting();
+  const { state, hydrated, savePrice, repriceScenario, previewIndicative } = usePrecio();
   const { toast } = useToast();
   const params = useSearchParams();
   const deepLinkRecipe = params.get("receta") ?? "";
@@ -170,13 +170,13 @@ function PrecioContent() {
       const pack = parseNonNeg(packaging, "Empaque");
       const oth = parseNonNeg(other, "Otros directos");
       const lab = parseNonNeg(labor, "Mano de obra");
-      const direct = roundMoney(recipe.portionCost + pack + oth + lab);
-      const price = roundMoney(priceFromMarginAndFees(direct, marginN, feeN));
-      return { direct, price, contribution: roundMoney(price - direct) };
+      const direct = roundDisplay(recipe.portionCost + pack + oth + lab);
+      const price = roundDisplay(previewIndicative(direct, marginN, feeN));
+      return { direct, price, contribution: roundDisplay(price - direct) };
     } catch {
       return null;
     }
-  }, [recipe, packaging, other, labor, marginN, feeN, rateProblem]);
+  }, [recipe, packaging, other, labor, marginN, feeN, rateProblem, previewIndicative]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

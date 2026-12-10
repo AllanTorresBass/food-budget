@@ -4,7 +4,8 @@ import { CircleAlert, Info, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Badge, Button, Panel, PanelTitle } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { useCosting } from "@/lib/costing-context";
+import { usePrecio } from "@/hooks/use-precio";
+import { useRecetas } from "@/hooks/use-recetas";
 import type { Insight } from "@/lib/insights";
 
 const ICONS = {
@@ -16,7 +17,8 @@ const ICONS = {
 const LABELS = { critical: "Crítico", warning: "Atención", info: "Sugerencia" };
 
 export function AttentionList({ insights }: { insights: Insight[] }) {
-  const { recostRecipe, repriceScenario } = useCosting();
+  const { recostRecipe } = useRecetas();
+  const { repriceScenario } = usePrecio();
   const { toast } = useToast();
 
   function run(insight: Insight) {

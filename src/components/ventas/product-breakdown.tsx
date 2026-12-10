@@ -1,12 +1,12 @@
 "use client";
 
 import { Badge, Panel, PanelTitle } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useVentas } from "@/hooks/use-ventas";
 import { formatMoney, formatPct } from "@/lib/format";
 import { channelLabel, summarizeByChannel, summarizeByProduct } from "@/lib/sales";
 
 export function ProductBreakdown() {
-  const { state } = useCosting();
+  const { state } = useVentas();
   const control = state.controlCurrency;
   if (state.sales.length === 0) return null;
 

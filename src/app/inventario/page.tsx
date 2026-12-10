@@ -2,22 +2,18 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CogsBridge } from "@/components/inventario/cogs-bridge";
 import { MovementsList } from "@/components/inventario/movements-list";
 import { StockTable } from "@/components/inventario/stock-table";
 import { Banner, Empty, PageHeader, Panel, Segmented, Skeleton, linkButtonClass } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
-import { buildStock, summarizeStock } from "@/lib/inventory";
+import { useInventario } from "@/hooks/use-inventario";
 
 type View = "stock" | "moves";
 
 export default function InventarioPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated, rows, summary, movements } = useInventario();
   const [view, setView] = useState<View>("stock");
-
-  const rows = useMemo(() => buildStock(state.ingredients, state.movements), [state.ingredients, state.movements]);
-  const summary = useMemo(() => summarizeStock(rows, state.movements), [rows, state.movements]);
   const negatives = rows.filter((r) => r.status === "negative");
 
   return (

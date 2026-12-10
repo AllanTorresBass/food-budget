@@ -18,9 +18,9 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useInsumos } from "@/hooks/use-insumos";
 import { formatMoney } from "@/lib/format";
-import { roundMoney, unitCost, type BaseUnit } from "@/lib/formulas";
+import type { BaseUnit } from "@/types";
 import { effectiveIngredientCost } from "@/lib/local-costing";
 import type { Ingredient } from "@/types";
 
@@ -29,7 +29,7 @@ type FormErrors = Partial<Record<"name" | "packQty" | "packPrice", string>>;
 const UNIT_LABEL: Record<BaseUnit, string> = { g: "g", ml: "ml", unit: "unidad" };
 
 export default function InsumosPage() {
-  const { state, hydrated, upsertIngredient, deleteIngredient } = useCosting();
+  const { state, hydrated, upsertIngredient, deleteIngredient, previewUnitCost } = useInsumos();
   const { toast } = useToast();
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -61,11 +61,11 @@ export default function InsumosPage() {
     const price = Number(packPrice);
     if (!packPrice || !(qty > 0) || !(price >= 0)) return null;
     try {
-      return roundMoney(unitCost(price, qty));
+      return previewUnitCost(price, qty);
     } catch {
       return null;
     }
-  }, [packQty, packPrice]);
+  }, [packQty, packPrice, previewUnitCost]);
 
   function resetForm() {
     setEditingId(null);

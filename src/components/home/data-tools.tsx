@@ -4,7 +4,7 @@ import { Download, FileSpreadsheet, FlaskConical, Trash2, Upload } from "lucide-
 import { useRef } from "react";
 import { Button, ConfirmButton, Panel, PanelTitle } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import {
   downloadTextFile,
   exportPurchasesCsv,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/export-csv";
 
 export function DataTools() {
-  const { exportJson, importJson, loadExample, resetAll, state } = useCosting();
+  const { exportJson, importJson, loadExample, resetAll, state } = useSession();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const stamp = () => new Date().toISOString().slice(0, 10);

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ALL_NAV_ITEMS } from "@/components/nav";
 import { useToast } from "@/components/toast";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils/cn";
 
 export interface CommandPaletteProps {
@@ -28,7 +28,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
 function PaletteDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const { loadExample, state } = useCosting();
+  const { loadExample, state } = useSession();
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);

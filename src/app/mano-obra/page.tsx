@@ -3,14 +3,11 @@
 import { LaborForm } from "@/components/mano-obra/labor-form";
 import { LaborRates } from "@/components/mano-obra/labor-rates";
 import { Banner, PageHeader, Skeleton, Stat } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useManoObra } from "@/hooks/use-mano-obra";
 import { formatMoney } from "@/lib/format";
-import { summarizeLabor } from "@/lib/labor";
 
 export default function ManoObraPage() {
-  const { state, hydrated } = useCosting();
-  const control = state.controlCurrency;
-  const summary = summarizeLabor(state.laborRates);
+  const { hydrated, controlCurrency: control, summary } = useManoObra();
 
   return (
     <div className="flex flex-col gap-6">

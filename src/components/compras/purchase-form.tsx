@@ -16,7 +16,7 @@ import {
   Segmented,
   Select,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useCompras } from "@/hooks/use-compras";
 import { formatMoney, formatRelativeDays } from "@/lib/format";
 import {
   type DraftLine,
@@ -27,8 +27,7 @@ import {
   toStoredRate,
   validateDraft,
 } from "@/lib/purchases";
-import type { BaseUnit } from "@/lib/formulas";
-import type { Currency } from "@/types";
+import type { BaseUnit, Currency } from "@/types";
 
 const UNIT_SUFFIX: Record<BaseUnit, string> = { g: "g", ml: "ml", unit: "u" };
 const BIG_CHANGE_PCT = 25;
@@ -40,7 +39,7 @@ function newLine(): DraftLine {
 }
 
 export function PurchaseForm() {
-  const { state, addPurchase } = useCosting();
+  const { state, addPurchase } = useCompras();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 

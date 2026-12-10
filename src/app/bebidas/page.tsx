@@ -14,7 +14,7 @@ import {
   Skeleton,
   Stat,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useInsumos } from "@/hooks/use-insumos";
 import {
   POUR_LABELS,
   POUR_SIZES_ML,
@@ -25,12 +25,12 @@ import {
 } from "@/lib/beverages";
 import { formatMoney } from "@/lib/format";
 import { effectiveIngredientCost } from "@/lib/local-costing";
-import { roundMoney } from "@/lib/formulas";
+import { roundDisplay } from "@/lib/format";
 
 const POUR_KEYS = Object.keys(POUR_SIZES_ML) as PourKey[];
 
 export default function BebidasPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated } = useInsumos();
   const control = state.controlCurrency;
   const spirits = state.ingredients.filter((i) => i.baseUnit === "ml");
 
@@ -51,7 +51,7 @@ export default function BebidasPage() {
       const servings =
         ingredient.packQty > 0 ? servingsFromBottle(ingredient.packQty, ml) : null;
       return {
-        perMl: roundMoney(perMl, 6),
+        perMl: roundDisplay(perMl, 6),
         ml,
         cost,
         servings,

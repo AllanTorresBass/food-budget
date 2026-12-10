@@ -1,3 +1,9 @@
+/** Presentation rounding for UI (not a costing formula). */
+export function roundDisplay(value: number, decimals = 4): number {
+  const f = 10 ** decimals;
+  return Math.round((value + Number.EPSILON) * f) / f;
+}
+
 export function formatMoney(
   value: number | string | null | undefined,
   currency = "USD",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Banner, Badge, PageHeader, Panel, PanelTitle, Skeleton, Stat } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import { presetFor } from "@/lib/business-presets";
 import { formatMoney } from "@/lib/format";
 
@@ -40,7 +40,7 @@ const STEPS = [
 ] as const;
 
 export default function CasoPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated } = useSession();
   const preset = presetFor(state.businessModel);
   const doneCount = STEPS.filter((step) => step.check(state)).length;
 

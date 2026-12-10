@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CommandPalette } from "@/components/command-palette";
 import { ALL_NAV_ITEMS, MOBILE_PRIMARY, NAV_GROUPS, isActive } from "@/components/nav";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import { computeInsights } from "@/lib/insights";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,7 +84,7 @@ function NavList({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { state, hydrated } = useCosting();
+  const { state, hydrated } = useSession();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 

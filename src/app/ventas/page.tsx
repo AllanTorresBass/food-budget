@@ -5,14 +5,12 @@ import { ProductBreakdown } from "@/components/ventas/product-breakdown";
 import { SaleForm } from "@/components/ventas/sale-form";
 import { SalesHistory } from "@/components/ventas/sales-history";
 import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useVentas } from "@/hooks/use-ventas";
 import { formatMoney, formatPct, formatRelativeDays } from "@/lib/format";
-import { summarizeSales } from "@/lib/sales";
 
 export default function VentasPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated, totals } = useVentas();
   const control = state.controlCurrency;
-  const totals = summarizeSales(state.sales);
   const last = state.sales.reduce<string | undefined>(
     (latest, s) => (!latest || s.soldAt > latest ? s.soldAt : latest),
     undefined,

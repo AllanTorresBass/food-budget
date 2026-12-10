@@ -15,12 +15,11 @@ import {
   Skeleton,
   Stat,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useGastos } from "@/hooks/use-gastos";
 import { formatMoney } from "@/lib/format";
-import { roundMoney } from "@/lib/formulas";
 
 export default function GastosPage() {
-  const { state, hydrated, addIndirect, deleteIndirect } = useCosting();
+  const { state, hydrated, addIndirect, deleteIndirect, total } = useGastos();
   const { toast } = useToast();
   const control = state.controlCurrency;
 
@@ -29,8 +28,6 @@ export default function GastosPage() {
   const [allocationBase, setAllocationBase] = useState("mes");
   const [covers, setCovers] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  const total = roundMoney(state.indirectExpenses.reduce((s, e) => s + e.amount, 0));
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

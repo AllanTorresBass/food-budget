@@ -1,2 +1,18 @@
 export { BaseService } from "./base/BaseService";
 export { costingFormulasService, CostingFormulasService } from "./costing/CostingFormulasService";
+export { localCostingService, LocalCostingService } from "./costing/LocalCostingService";
+export { LOCAL_ACTOR, type CostingPort } from "./costing/CostingPort";
+export { insumosService, InsumosService } from "./insumos/InsumosService";
+export { insumosLocalService, InsumosLocalService } from "./insumos/InsumosLocalService";
+export { rendimientoService, RendimientoService } from "./rendimiento/RendimientoService";
+export { recetasService, RecetasService } from "./recetas/RecetasService";
+export { precioService, PrecioService } from "./precio/PrecioService";
+export { comprasService, ComprasService } from "./compras/ComprasService";
+export { inventarioService, InventarioService } from "./inventario/InventarioService";
+export { manoObraService, ManoObraService } from "./mano-obra/ManoObraService";
+export { ventasService, VentasService } from "./ventas/VentasService";
+export { auditoriaService, AuditoriaService } from "./auditoria/AuditoriaService";
+export { gastosService, GastosService } from "./gastos/GastosService";
+export { menuService, MenuService } from "./menu/MenuService";
+export { orgService, OrgService } from "./org/OrgService";
+export { auditLogService, AuditLogService } from "./audit/AuditLogService";

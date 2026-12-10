@@ -4,11 +4,11 @@ import { ArrowRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/components/toast";
 import { ConfirmButton, Empty, Panel, PanelTitle, linkButtonClass } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useManoObra } from "@/hooks/use-mano-obra";
 import { formatMoney } from "@/lib/format";
 
 export function LaborRates() {
-  const { state, deleteLaborRate } = useCosting();
+  const { state, deleteLaborRate } = useManoObra();
   const { toast } = useToast();
   const control = state.controlCurrency;
   const max = state.laborRates.reduce((m, r) => Math.max(m, r.hourCost), 0);

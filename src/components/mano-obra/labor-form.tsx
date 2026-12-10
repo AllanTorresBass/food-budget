@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/toast";
 import { Button, Computed, Field, Input, Legend, Panel, PanelTitle, Segmented } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useManoObra } from "@/hooks/use-mano-obra";
 import { formatMoney } from "@/lib/format";
 import {
   DEFAULT_SCHEDULE,
@@ -20,7 +20,7 @@ import {
 type Mode = "direct" | "schedule";
 
 export function LaborForm() {
-  const { state, addLaborRate } = useCosting();
+  const { state, addLaborRate } = useManoObra();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const control = state.controlCurrency;

@@ -23,7 +23,12 @@ Always follow `.cursor/rules/` (project-wide, architecture, frontend, backend, c
 - Auth: Better Auth. API cloud routes under `src/app/api/v1/`.
 - Shared UI: `src/components/ui.tsx` + `src/components/shared/` with `cn()`.
 - Human checklist: `docs/engineering/CODE_REVIEW_CHECKLIST.md`.
+- Hygiene enforces layer boundaries (`pnpm check:hygiene`).
 
 ## Local MVP note
 
-Excel-parity costing may use `CostingProvider` + `localStorage`. New Neon-backed features must use the full layered stack.
+Excel-parity costing uses the same stack with a local Data adapter:
+
+`Hook (`src/hooks/`) → `LocalCostingService` → `CostingProvider` (`src/lib/data/costing-store.tsx`) / localStorage`
+
+Cloud: `Hook → Service → /api/v1 → Neon`. Screens/components never import the store or `@/db`.

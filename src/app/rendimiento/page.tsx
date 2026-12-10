@@ -12,10 +12,9 @@ import {
   Panel,
   Select,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useRendimiento } from "@/hooks/use-rendimiento";
 import { formatMoney, formatPct } from "@/lib/format";
-import { roundMoney, usableUnitCost, yieldPercents } from "@/lib/formulas";
-import type { YieldStage } from "@/lib/local-costing";
+import type { YieldStage } from "@/types";
 
 const STAGES: { value: YieldStage; label: string }[] = [
   { value: "limpieza", label: "Limpieza" },
@@ -27,7 +26,7 @@ const STAGES: { value: YieldStage; label: string }[] = [
 ];
 
 export default function RendimientoPage() {
-  const { state, addYield } = useCosting();
+  const { state, addYield, preview: previewYield } = useRendimiento();
   const [ingredientId, setIngredientId] = useState("");
   const [stage, setStage] = useState<YieldStage>("limpieza");
   const [grossQty, setGrossQty] = useState("1000");
@@ -39,19 +38,17 @@ export default function RendimientoPage() {
   const preview = useMemo(() => {
     try {
       if (!grossQty || !usableQty || !purchaseCost) return null;
-      const y = yieldPercents(Number(grossQty), Number(usableQty));
-      const uuc = roundMoney(usableUnitCost(Number(purchaseCost), Number(usableQty)));
-      return { ...y, uuc };
+      const y = previewYield(Number(grossQty), Number(usableQty), Number(purchaseCost));
+      return { merma: y.merma, rendimiento: y.rendimiento, uuc: y.usableUnitCost };
     } catch {
       return null;
     }
-  }, [grossQty, usableQty, purchaseCost]);
+  }, [grossQty, usableQty, purchaseCost, previewYield]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     try {
-      if (!ingredientId) throw new Error("Selecciona un insumo del catálogo");
       addYield({
         ingredientId,
         stage,
@@ -78,7 +75,7 @@ export default function RendimientoPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Nueva medición</h2>
+          <h2 className="mb-4 text-xl font-semibold">Nueva medición</h2>
           {state.ingredients.length === 0 ? (
             <Empty>Primero registra insumos en el catálogo.</Empty>
           ) : (
@@ -131,7 +128,7 @@ export default function RendimientoPage() {
         </Panel>
 
         <Panel>
-          <h2 className="mb-4 font-[family-name:var(--font-display)] text-xl">Historial</h2>
+          <h2 className="mb-4 text-xl font-semibold">Historial</h2>
           {state.yields.length === 0 ? (
             <Empty>Sin mediciones todavía.</Empty>
           ) : (
@@ -139,12 +136,15 @@ export default function RendimientoPage() {
               {state.yields.map((y) => {
                 const ing = state.ingredients.find((i) => i.id === y.ingredientId);
                 return (
-                  <li key={y.id} className="rounded-xl border border-[var(--line)] p-3 text-sm">
-                    <p className="font-semibold">{ing?.name ?? "Insumo"} · {y.stage}</p>
-                    <p className="text-[var(--muted)]">
-                      {y.grossQty} → {y.usableQty} · merma {formatPct(y.mermaPct)} · rend. {formatPct(y.rendimientoPct)}
+                  <li key={y.id} className="rounded-xl border border-border p-3 text-sm">
+                    <p className="font-semibold">
+                      {ing?.name ?? "Insumo"} · {y.stage}
                     </p>
-                    <p className="mt-1 font-mono text-xs text-[var(--accent)]">
+                    <p className="text-muted-foreground">
+                      {y.grossQty} → {y.usableQty} · merma {formatPct(y.mermaPct)} · rend.{" "}
+                      {formatPct(y.rendimientoPct)}
+                    </p>
+                    <p className="mt-1 font-mono text-xs text-primary">
                       {formatMoney(y.usableUnitCost, state.controlCurrency)} / unidad aprovechable
                     </p>
                   </li>

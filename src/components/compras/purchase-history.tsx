@@ -3,7 +3,7 @@
 import { ChevronRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge, Button, Empty, Input, Panel, PanelTitle } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useCompras } from "@/hooks/use-compras";
 import { formatDate, formatMoney, formatQty } from "@/lib/format";
 import { purchaseTotalControl, toBsPerUsd } from "@/lib/purchases";
 import type { Purchase } from "@/types";
@@ -11,7 +11,7 @@ import type { Purchase } from "@/types";
 const PAGE_SIZE = 8;
 
 export function PurchaseHistory() {
-  const { state } = useCosting();
+  const { state } = useCompras();
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 

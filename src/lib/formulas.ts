@@ -1,9 +1,10 @@
 /**
  * Costing formulas from Costear para Crecer / Aprende a Costear.
  * All money inputs are decimal numbers in the org control currency.
+ * UI must not import these — use feature services / hooks for previews.
  */
 
-export type BaseUnit = "g" | "ml" | "unit";
+export type { BaseUnit } from "@/types";
 
 export function unitCost(packPrice: number, packQty: number): number {
   if (packQty <= 0) throw new Error("La cantidad del empaque debe ser mayor que cero");

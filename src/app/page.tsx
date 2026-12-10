@@ -10,10 +10,10 @@ import { useToast } from "@/components/toast";
 import { Badge, Button, Empty, Field, Input, PageHeader, Panel, PanelTitle, Select, Skeleton, Stat } from "@/components/ui";
 import { foodCostSnapshot, replacementCostAlerts } from "@/lib/analytics";
 import { presetFor } from "@/lib/business-presets";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
 import { formatMoney, formatPct } from "@/lib/format";
 import { computeInsights, computeJourney, nextJourneyStep } from "@/lib/insights";
-import type { BusinessModel, Currency } from "@/lib/local-costing";
+import type { BusinessModel, Currency } from "@/types";
 
 const MODELS: { value: BusinessModel; label: string }[] = [
   { value: "casa", label: "Emprendimiento desde casa" },
@@ -43,7 +43,7 @@ function LoadingState() {
 }
 
 export default function HomePage() {
-  const { state, hydrated, setOrg, loadExample } = useCosting();
+  const { state, hydrated, setOrg, loadExample } = useSession();
   const { toast } = useToast();
 
   const insights = useMemo(() => computeInsights(state), [state]);

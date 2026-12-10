@@ -17,7 +17,7 @@ import {
   Skeleton,
   Stat,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useRendimiento } from "@/hooks/use-rendimiento";
 import { formatMoney, formatPct } from "@/lib/format";
 import { processChain, type ProcessStageInput } from "@/lib/processes";
 import { effectiveIngredientCost } from "@/lib/local-costing";
@@ -31,7 +31,7 @@ function newStage(label: string, input = ""): DraftStage {
 }
 
 export default function ProcesosPage() {
-  const { state, hydrated, addYield } = useCosting();
+  const { state, hydrated, addYield } = useRendimiento();
   const { toast } = useToast();
   const control = state.controlCurrency;
 

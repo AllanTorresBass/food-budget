@@ -5,12 +5,12 @@ import Link from "next/link";
 import { PurchaseForm } from "@/components/compras/purchase-form";
 import { PurchaseHistory } from "@/components/compras/purchase-history";
 import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useCompras } from "@/hooks/use-compras";
 import { formatMoney, formatRelativeDays } from "@/lib/format";
 import { purchaseTotalControl } from "@/lib/purchases";
 
 export default function ComprasPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated } = useCompras();
   const control = state.controlCurrency;
 
   const spent = state.purchases.reduce((s, p) => s + purchaseTotalControl(p), 0);

@@ -3,7 +3,7 @@
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge, Button, Empty, Field, PageHeader, Panel, Select, Skeleton } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useActividad } from "@/hooks/use-actividad";
 import type { ActivityEntity, ActivityEvent } from "@/types";
 
 const ENTITY_LABELS: Record<ActivityEntity, string> = {
@@ -26,6 +26,7 @@ function toCsv(events: ActivityEvent[]): string {
   const rows = events.map((e) =>
     [
       e.at,
+      e.actor,
       e.action,
       e.entity,
       e.entityId,
@@ -37,16 +38,16 @@ function toCsv(events: ActivityEvent[]): string {
       .map(esc)
       .join(","),
   );
-  return [["fecha", "accion", "entidad", "id", "ruta", "resumen", "motivo", "cambios"].join(","), ...rows].join("\n");
+  return [["fecha", "actor", "accion", "entidad", "id", "ruta", "resumen", "motivo", "cambios"].join(","), ...rows].join("\n");
 }
 
 export default function ActividadPage() {
-  const { state, hydrated } = useCosting();
+  const { events: allEvents, hydrated } = useActividad();
   const [entity, setEntity] = useState<ActivityEntity | "all">("all");
 
   const events = useMemo(
-    () => (entity === "all" ? state.events : state.events.filter((e) => e.entity === entity)),
-    [state.events, entity],
+    () => (entity === "all" ? allEvents : allEvents.filter((e) => e.entity === entity)),
+    [allEvents, entity],
   );
 
   function download() {
@@ -99,6 +100,7 @@ export default function ActividadPage() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <time dateTime={e.at}>{dateFormat.format(new Date(e.at))}</time>
+                  <> · <span className="num">{e.actor}</span></>
                   {e.route ? <> · desde <span className="num">{e.route}</span></> : null}
                   {e.reason ? <> · {e.reason}</> : null}
                 </p>
