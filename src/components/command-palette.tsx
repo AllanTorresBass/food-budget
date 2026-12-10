@@ -28,11 +28,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
 function PaletteDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const { loadExample } = useCosting();
+  const { loadExample, state } = useCosting();
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hasData = state.ingredients.length + state.recipes.length > 0;
 
   const commands = useMemo<Command[]>(() => {
     const nav = ALL_NAV_ITEMS.map((item) => ({
@@ -47,10 +48,16 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
       {
         id: "action:example",
         label: "Cargar ejemplo de panquecas",
-        hint: "Reemplaza los datos actuales",
+        hint: hasData ? "Pide confirmación: reemplaza los datos actuales" : "Carga el demo de panquecas",
         icon: <FlaskConical className="size-4" aria-hidden />,
         haystack: "cargar ejemplo demo panquecas datos",
         run: () => {
+          if (hasData) {
+            const ok = window.confirm(
+              "Cargar el ejemplo reemplazará todos los datos actuales. ¿Continuar?",
+            );
+            if (!ok) return;
+          }
           loadExample();
           toast("Ejemplo cargado");
           router.push("/");
@@ -58,7 +65,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
       },
     ];
     return [...nav, ...actions];
-  }, [router, loadExample, toast]);
+  }, [router, loadExample, toast, hasData]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

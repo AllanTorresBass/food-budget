@@ -108,6 +108,24 @@ export function suggestedPrice(
   return match && match.indicativePrice > 0 ? match.indicativePrice : undefined;
 }
 
+/**
+ * Variable unit cost for contribution: prefer the price scenario's direct cost
+ * (ingredients + packaging + other + labor) for the sale channel.
+ */
+export function variableUnitCostForSale(
+  scenarios: PriceScenario[],
+  recipeId: string,
+  channel: SalesChannel,
+  fallbackPortionCost: number,
+): number {
+  const forRecipe = scenarios.filter((p) => p.recipeId === recipeId);
+  const match = forRecipe.find((p) => p.channel === channel) ?? forRecipe[0];
+  if (match && Number.isFinite(match.directCost) && match.directCost >= 0) {
+    return match.directCost;
+  }
+  return fallbackPortionCost;
+}
+
 export type SaleDraftLine = { key: string; recipeId: string; units: string; price: string };
 
 export type LinePreview = {

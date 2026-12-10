@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { costForMinutes, hourCostPreview, isDuplicateLabel, scheduleHours, summarizeLabor, validateLabor } from "./labor";
-import { previewLine, suggestedPrice, summarizeByChannel, summarizeByProduct, summarizeSales, validateSale } from "./sales";
+import {
+  previewLine,
+  suggestedPrice,
+  summarizeByChannel,
+  summarizeByProduct,
+  summarizeSales,
+  validateSale,
+  variableUnitCostForSale,
+} from "./sales";
 import type { LaborRate, PriceScenario, SaleRecord } from "@/types";
 
 function sale(channel: SaleRecord["channel"], lines: [string, number, number, number][]): SaleRecord {
@@ -55,6 +63,27 @@ describe("sales helpers", () => {
     expect(suggestedPrice(scenarios, "a", "mostrador")).toBe(9);
     expect(suggestedPrice(scenarios, "a", "evento")).toBe(12);
     expect(suggestedPrice(scenarios, "z", "mostrador")).toBeUndefined();
+  });
+
+  it("uses scenario direct cost (packaging+labor) for sale contribution", () => {
+    const scenarios = [
+      {
+        recipeId: "a",
+        channel: "mostrador",
+        directCost: 3.5,
+        indicativePrice: 6,
+      },
+      {
+        recipeId: "a",
+        channel: "plataforma",
+        directCost: 4.2,
+        indicativePrice: 8,
+      },
+    ] as PriceScenario[];
+    expect(variableUnitCostForSale(scenarios, "a", "mostrador", 1)).toBe(3.5);
+    expect(variableUnitCostForSale(scenarios, "a", "plataforma", 1)).toBe(4.2);
+    expect(variableUnitCostForSale(scenarios, "a", "evento", 1)).toBe(3.5);
+    expect(variableUnitCostForSale([], "a", "mostrador", 2.1)).toBe(2.1);
   });
 
   it("validates sale lines", () => {

@@ -15,6 +15,7 @@ import {
   buildRecipe,
   createIngredient,
   createYield,
+  effectiveIngredientCost,
   emptyState,
   loadState,
   normalizeState,
@@ -30,7 +31,8 @@ import {
 } from "./local-costing";
 import { productiveHourCost, roundMoney } from "./formulas";
 import { logger } from "./logger";
-import type { ActivityChange, ActivityEntity, ActivityEvent } from "@/types";
+import { variableUnitCostForSale } from "./sales";
+import type { ActivityChange, ActivityEntity, ActivityEvent, InventoryMovement } from "@/types";
 
 const MAX_EVENTS = 500;
 
@@ -557,10 +559,33 @@ export function CostingProvider({ children }: { children: ReactNode }) {
         }),
       addSale: (input) =>
         mutate((s) => {
+          const id = crypto.randomUUID();
+          const occurredAt = new Date().toISOString();
+          const consumeMoves: InventoryMovement[] = [];
           const lines = input.lines.map((l) => {
             const recipe = s.recipes.find((r) => r.id === l.recipeId);
             if (!recipe) throw new Error("Receta no encontrada");
-            const variable = recipe.portionCost;
+            const variable = variableUnitCostForSale(
+              s.prices,
+              l.recipeId,
+              input.channel,
+              recipe.portionCost,
+            );
+            for (const rl of recipe.lines) {
+              const ing = s.ingredients.find((i) => i.id === rl.ingredientId);
+              const qty = roundMoney(rl.qtyUsed * l.units, 6);
+              if (qty <= 0) continue;
+              consumeMoves.push({
+                id: crypto.randomUUID(),
+                ingredientId: rl.ingredientId,
+                type: "sale_consume",
+                qty,
+                unitCostSnapshot: ing ? effectiveIngredientCost(ing) : rl.unitCostSnapshot,
+                occurredAt,
+                notes: `Venta ${id.slice(0, 8)} · ${recipe.name}`,
+                referenceId: id,
+              });
+            }
             return {
               id: crypto.randomUUID(),
               recipeId: l.recipeId,
@@ -570,15 +595,15 @@ export function CostingProvider({ children }: { children: ReactNode }) {
               contribution: roundMoney((l.netUnitPrice - variable) * l.units),
             };
           });
-          const id = crypto.randomUUID();
           const total = roundMoney(lines.reduce((sum, l) => sum + l.contribution, 0));
           return {
             next: {
               ...s,
               sales: [
-                { id, soldAt: new Date().toISOString(), channel: input.channel, lines },
+                { id, soldAt: occurredAt, channel: input.channel, lines },
                 ...s.sales,
               ],
+              movements: [...consumeMoves, ...s.movements],
             },
             events: [
               {
@@ -612,7 +637,12 @@ export function CostingProvider({ children }: { children: ReactNode }) {
           const sale = s.sales.find((x) => x.id === id);
           if (!sale) throw new Error("La venta ya no existe");
           return {
-            next: { ...s, sales: s.sales.filter((x) => x.id !== id) },
+            next: {
+              ...s,
+              sales: s.sales.filter((x) => x.id !== id),
+              // Reverse inventory impact from this sale
+              movements: s.movements.filter((m) => m.referenceId !== id),
+            },
             events: [
               {
                 action: "sale.deleted",

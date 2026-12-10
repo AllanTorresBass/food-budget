@@ -126,6 +126,8 @@ export type InventoryMovement = {
   unitCostSnapshot: number;
   occurredAt: string;
   notes?: string;
+  /** Links a movement to a sale/purchase/etc. for reversal on delete. */
+  referenceId?: string;
 };
 
 export type LaborRate = {

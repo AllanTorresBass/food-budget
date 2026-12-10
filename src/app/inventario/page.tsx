@@ -25,7 +25,7 @@ export default function InventarioPage() {
       <PageHeader
         eyebrow="Operación"
         title="Inventario y costo de ventas"
-        subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las cortesías, desperdicios y transferencias se separan para que el costo real no se mezcle."
+        subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las compras suman stock; cada venta descuenta el consumo de la ficha técnica."
         actions={
           <Link href="/compras" className={linkButtonClass.primary}>
             <Plus className="size-4" aria-hidden />

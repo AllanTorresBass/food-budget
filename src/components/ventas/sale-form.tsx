@@ -15,6 +15,7 @@ import {
   previewLine,
   suggestedPrice,
   validateSale,
+  variableUnitCostForSale,
 } from "@/lib/sales";
 import type { SalesChannel } from "@/types";
 
@@ -37,7 +38,14 @@ export function SaleForm() {
   const issues = useMemo(() => validateSale(lines), [lines]);
   const previews = lines.map((l) => {
     const recipe = state.recipes.find((r) => r.id === l.recipeId);
-    return recipe ? previewLine(Number(l.units), Number(l.price), recipe.portionCost) : null;
+    if (!recipe) return null;
+    const variable = variableUnitCostForSale(
+      state.prices,
+      l.recipeId,
+      channel,
+      recipe.portionCost,
+    );
+    return previewLine(Number(l.units), Number(l.price), variable);
   });
 
   const revenue = previews.reduce((s, p) => s + (p?.revenue ?? 0), 0);

@@ -3,7 +3,7 @@
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useMemo, useState } from "react";
+import { type FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -23,7 +23,7 @@ import { useCosting } from "@/lib/costing-context";
 import { formatMoney, formatPct } from "@/lib/format";
 import { priceFromMarginAndFees, roundMoney } from "@/lib/formulas";
 import { scenarioIsStale } from "@/lib/insights";
-import type { SalesChannel } from "@/lib/local-costing";
+import type { PriceScenario, SalesChannel } from "@/lib/local-costing";
 
 const CHANNELS: { value: SalesChannel; label: string }[] = [
   { value: "mostrador", label: "Mostrador / presencial" },
@@ -36,19 +36,62 @@ const CHANNELS: { value: SalesChannel; label: string }[] = [
 
 const channelLabel = (value: SalesChannel) => CHANNELS.find((c) => c.value === value)?.label ?? value;
 
+const DEFAULT_FORM = {
+  packaging: "0",
+  other: "0",
+  labor: "0",
+  margin: "40",
+  fee: "0",
+} as const;
+
+function parseNonNeg(raw: string, label: string): number {
+  const n = Number(raw);
+  if (raw.trim() === "" || !Number.isFinite(n) || n < 0) {
+    throw new Error(`${label} debe ser un número mayor o igual a 0.`);
+  }
+  return n;
+}
+
+function applyScenarioFields(
+  existing: PriceScenario | undefined,
+  setters: {
+    setPackaging: (v: string) => void;
+    setOther: (v: string) => void;
+    setLabor: (v: string) => void;
+    setMargin: (v: string) => void;
+    setFee: (v: string) => void;
+  },
+) {
+  if (existing) {
+    setters.setPackaging(String(existing.packagingPerPortion));
+    setters.setOther(String(existing.otherDirectPerPortion));
+    setters.setLabor(String(existing.laborPerPortion));
+    setters.setMargin(String(existing.targetMarginPct));
+    setters.setFee(String(existing.channelFeePct));
+    return;
+  }
+  setters.setPackaging(DEFAULT_FORM.packaging);
+  setters.setOther(DEFAULT_FORM.other);
+  setters.setLabor(DEFAULT_FORM.labor);
+  setters.setMargin(DEFAULT_FORM.margin);
+  setters.setFee(DEFAULT_FORM.fee);
+}
+
 function PrecioContent() {
   const { state, hydrated, savePrice, repriceScenario } = useCosting();
   const { toast } = useToast();
   const params = useSearchParams();
+  const deepLinkRecipe = params.get("receta") ?? "";
 
-  const [recipeId, setRecipeId] = useState(params.get("receta") ?? "");
-  const [packaging, setPackaging] = useState("0");
-  const [other, setOther] = useState("0");
-  const [labor, setLabor] = useState("0");
-  const [margin, setMargin] = useState("40");
+  const [recipeId, setRecipeId] = useState("");
+  const [packaging, setPackaging] = useState<string>(DEFAULT_FORM.packaging);
+  const [other, setOther] = useState<string>(DEFAULT_FORM.other);
+  const [labor, setLabor] = useState<string>(DEFAULT_FORM.labor);
+  const [margin, setMargin] = useState<string>(DEFAULT_FORM.margin);
   const [channel, setChannel] = useState<SalesChannel>("mostrador");
-  const [fee, setFee] = useState("0");
+  const [fee, setFee] = useState<string>(DEFAULT_FORM.fee);
   const [error, setError] = useState<string | null>(null);
+  const [deepLinkApplied, setDeepLinkApplied] = useState(false);
 
   const recipe = state.recipes.find((r) => r.id === recipeId);
   const marginN = Number(margin);
@@ -60,10 +103,56 @@ function PrecioContent() {
         ? "Margen + cargo del canal debe ser menor que 100%; si no, ningún precio alcanza."
         : null;
 
+  const fieldSetters = useMemo(
+    () => ({ setPackaging, setOther, setLabor, setMargin, setFee }),
+    [],
+  );
+
+  function findScenario(id: string, ch: SalesChannel) {
+    return state.prices.find((p) => p.recipeId === id && p.channel === ch);
+  }
+
+  function loadScenario(id: string, ch: SalesChannel = channel) {
+    setRecipeId(id);
+    setError(null);
+    if (!id) {
+      applyScenarioFields(undefined, fieldSetters);
+      return;
+    }
+    applyScenarioFields(findScenario(id, ch), fieldSetters);
+  }
+
+  function onChannelChange(next: SalesChannel) {
+    setChannel(next);
+    setError(null);
+    if (recipeId) {
+      applyScenarioFields(findScenario(recipeId, next), fieldSetters);
+    }
+  }
+
+  // Deep link /precio?receta=… — load after hydration so scenarios are available
+  useEffect(() => {
+    if (!hydrated || deepLinkApplied) return;
+    if (!deepLinkRecipe) {
+      setDeepLinkApplied(true);
+      return;
+    }
+    if (!state.recipes.some((r) => r.id === deepLinkRecipe)) {
+      setDeepLinkApplied(true);
+      return;
+    }
+    loadScenario(deepLinkRecipe, channel);
+    setDeepLinkApplied(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply once when store is ready
+  }, [hydrated, deepLinkRecipe, deepLinkApplied, state.recipes, state.prices]);
+
   const preview = useMemo(() => {
     if (!recipe || rateProblem) return null;
     try {
-      const direct = roundMoney(recipe.portionCost + Number(packaging) + Number(other) + Number(labor));
+      const pack = parseNonNeg(packaging, "Empaque");
+      const oth = parseNonNeg(other, "Otros directos");
+      const lab = parseNonNeg(labor, "Mano de obra");
+      const direct = roundMoney(recipe.portionCost + pack + oth + lab);
       const price = roundMoney(priceFromMarginAndFees(direct, marginN, feeN));
       return { direct, price, contribution: roundMoney(price - direct) };
     } catch {
@@ -71,30 +160,20 @@ function PrecioContent() {
     }
   }, [recipe, packaging, other, labor, marginN, feeN, rateProblem]);
 
-  function loadScenario(id: string) {
-    const existing = state.prices.find((p) => p.recipeId === id && p.channel === channel);
-    setRecipeId(id);
-    setError(null);
-    if (existing) {
-      setPackaging(String(existing.packagingPerPortion));
-      setOther(String(existing.otherDirectPerPortion));
-      setLabor(String(existing.laborPerPortion));
-      setMargin(String(existing.targetMarginPct));
-      setFee(String(existing.channelFeePct));
-    }
-  }
-
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     if (!recipeId) return setError("Selecciona una receta.");
     if (rateProblem) return;
     try {
+      const packagingPerPortion = parseNonNeg(packaging, "Empaque");
+      const otherDirectPerPortion = parseNonNeg(other, "Otros directos");
+      const laborPerPortion = parseNonNeg(labor, "Mano de obra");
       savePrice({
         recipeId,
-        packagingPerPortion: Number(packaging),
-        otherDirectPerPortion: Number(other),
-        laborPerPortion: Number(labor),
+        packagingPerPortion,
+        otherDirectPerPortion,
+        laborPerPortion,
         targetMarginPct: marginN,
         channel,
         channelFeePct: feeN,
@@ -169,7 +248,7 @@ function PrecioContent() {
                   <Input className="input-manual num" type="number" inputMode="decimal" min="0" max="99.99" step="any" value={margin} onChange={(e) => setMargin(e.target.value)} aria-invalid={Boolean(rateProblem)} />
                 </Field>
                 <Field label="Canal">
-                  <Select className="input-manual" value={channel} onChange={(e) => setChannel(e.target.value as SalesChannel)}>
+                  <Select className="input-manual" value={channel} onChange={(e) => onChannelChange(e.target.value as SalesChannel)}>
                     {CHANNELS.map((c) => (
                       <option key={c.value} value={c.value}>
                         {c.label}

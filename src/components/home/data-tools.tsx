@@ -68,17 +68,30 @@ export function DataTools() {
           aria-label="Archivo de copia de seguridad"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            loadExample();
-            toast("Ejemplo cargado");
-          }}
-        >
-          <FlaskConical className="size-4" aria-hidden />
-          Cargar ejemplo
-        </Button>
+        {hasData ? (
+          <ConfirmButton
+            label="Cargar ejemplo"
+            ariaLabel="Cargar ejemplo y reemplazar datos actuales"
+            title="Reemplaza todos los datos actuales"
+            icon={<FlaskConical className="size-4" aria-hidden />}
+            onConfirm={() => {
+              loadExample();
+              toast("Ejemplo cargado");
+            }}
+          />
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              loadExample();
+              toast("Ejemplo cargado");
+            }}
+          >
+            <FlaskConical className="size-4" aria-hidden />
+            Cargar ejemplo
+          </Button>
+        )}
         <ConfirmButton
           label="Borrar todo"
           ariaLabel="Borrar todos los datos"
