@@ -74,6 +74,7 @@ function PrecioContent() {
   function loadScenario(id: string) {
     const existing = state.prices.find((p) => p.recipeId === id && p.channel === channel);
     setRecipeId(id);
+    setError(null);
     if (existing) {
       setPackaging(String(existing.packagingPerPortion));
       setOther(String(existing.otherDirectPerPortion));
@@ -87,7 +88,7 @@ function PrecioContent() {
     e.preventDefault();
     setError(null);
     if (!recipeId) return setError("Selecciona una receta.");
-    if (rateProblem) return setError(rateProblem);
+    if (rateProblem) return;
     try {
       savePrice({
         recipeId,
