@@ -1,0 +1,34 @@
+{
+  "slug": "insumos",
+  "title": "Insumos: costo por unidad",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "INSUMOS",
+      "speak": "Acá pasamos del precio del paquete al costo de cada gramo, mililitro o unidad. Siempre es el primer paso.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "EMPAQUE COMPLETO",
+      "speak": "Escribe el empaque como lo compras: mil gramos, no un kilo a ojo. Precio pagado entre cantidad da el costo unitario.",
+      "still": "insumos"
+    },
+    {
+      "id": "02-colores",
+      "kind": "step",
+      "caption": "AMARILLO Y VERDE",
+      "speak": "Las celdas amarillas las escribes tú. Las verdes las calcula el sistema. Un kilo son mil gramos. Si ves dos dólares por gramo, revisa la cantidad.",
+      "still": "insumos"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "CATÁLOGO LISTO",
+      "speak": "Vamos a registrar lo que más usas. Sin catálogo no hay receta ni compra que valga.",
+      "still": null
+    }
+  ]
+}

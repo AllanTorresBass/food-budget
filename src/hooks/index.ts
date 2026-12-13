@@ -12,3 +12,4 @@ export { useAuditoria } from "./use-auditoria";
 export { useGastos } from "./use-gastos";
 export { useMenu } from "./use-menu";
 export { useActividad } from "./use-actividad";
+export { useTutoriales } from "./use-tutoriales";

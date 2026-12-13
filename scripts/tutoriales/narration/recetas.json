@@ -1,0 +1,34 @@
+{
+  "slug": "recetas",
+  "title": "Recetas y fichas",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "RECETAS Y FICHAS",
+      "speak": "Acá armas el costo total y por porción con insumos del catálogo. Sin texto libre.",
+      "still": null
+    },
+    {
+      "id": "01-catalogo",
+      "kind": "step",
+      "caption": "DEL CATÁLOGO",
+      "speak": "Elige insumos de la lista. Si no está, regístralo primero en Insumos.",
+      "still": "recetas"
+    },
+    {
+      "id": "02-cantidad",
+      "kind": "step",
+      "caption": "CANTIDAD USADA",
+      "speak": "Ojo con esto: escribir cero coma tres en vez de trescientos gramos. Usa la cantidad realmente usada, no la comprada.",
+      "still": "recetas"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "COSTO POR PORCIÓN",
+      "speak": "Define porciones mayores que cero. El costo por porción verde se calcula solo. Luego puedes ir a Precio.",
+      "still": null
+    }
+  ]
+}

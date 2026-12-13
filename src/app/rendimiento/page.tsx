@@ -12,6 +12,7 @@ import {
   Panel,
   Select,
 } from "@/components/ui";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { useRendimiento } from "@/hooks/use-rendimiento";
 import { formatMoney, formatPct } from "@/lib/format";
 import type { YieldStage } from "@/types";
@@ -68,6 +69,7 @@ export default function RendimientoPage() {
       <PageHeader
         title="Rendimiento y merma"
         subtitle="Algunos ingredientes no se usan completos. Mide cada etapa por separado y evita aplicar la misma merma dos veces."
+        actions={<TutorialEntry moduleHref="/rendimiento" />}
       />
       <Banner tone="warn">
         Ojo con la doble merma: si activas “usar costo aprovechable” en el insumo, no vuelvas a descontar esa merma en la receta.
@@ -77,7 +79,9 @@ export default function RendimientoPage() {
         <Panel>
           <h2 className="mb-4 text-xl font-semibold">Nueva medición</h2>
           {state.ingredients.length === 0 ? (
-            <Empty>Primero registra insumos en el catálogo.</Empty>
+            <Empty action={<TutorialWhyLink moduleHref="/insumos" />}>
+              Primero registra insumos en el catálogo.
+            </Empty>
           ) : (
             <form className="grid gap-3" onSubmit={onSubmit}>
               <Field label="Insumo">

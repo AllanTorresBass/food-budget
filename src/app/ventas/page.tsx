@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductBreakdown } from "@/components/ventas/product-breakdown";
 import { SaleForm } from "@/components/ventas/sale-form";
 import { SalesHistory } from "@/components/ventas/sales-history";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
 import { useVentas } from "@/hooks/use-ventas";
 import { formatMoney, formatPct, formatRelativeDays } from "@/lib/format";
@@ -22,6 +23,7 @@ export default function VentasPage() {
         eyebrow="Operación"
         title="Ventas y contribución"
         subtitle="Contribución unitaria = precio neto − costo variable. Registra cada venta con el costo del momento para comparar productos y canales con datos del mismo periodo."
+        actions={<TutorialEntry moduleHref="/ventas" />}
       />
 
       {!hydrated ? (
@@ -36,9 +38,12 @@ export default function VentasPage() {
       ) : state.recipes.length === 0 ? (
         <Empty
           action={
-            <Link href="/recetas" className={linkButtonClass.primary}>
-              Armar una receta
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/recetas" className={linkButtonClass.primary}>
+                Armar una receta
+              </Link>
+              <TutorialWhyLink moduleHref="/recetas" />
+            </span>
           }
         >
           Para registrar una venta primero necesitas al menos una receta con su costo por porción.

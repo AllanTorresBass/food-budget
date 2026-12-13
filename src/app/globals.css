@@ -164,6 +164,15 @@ h3 {
   animation: shimmer 1.4s linear infinite;
 }
 
+/* Captions for local tutorial MP4s (see docs/engineering/how-to-make-a-tutorial-video.md). */
+.tutorial-player::cue {
+  background: rgba(0, 0, 0, 0.82);
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

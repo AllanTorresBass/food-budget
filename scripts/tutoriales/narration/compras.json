@@ -1,0 +1,34 @@
+{
+  "slug": "compras",
+  "title": "Compras y tasa",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "COMPRAS",
+      "speak": "Cada factura deja rastro: qué pagaste, en qué moneda y con qué tasa.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "FACTURA",
+      "speak": "Vas a necesitar al menos un insumo en el catálogo. Luego cargas proveedor, líneas y monto.",
+      "still": "compras"
+    },
+    {
+      "id": "02-tasa",
+      "kind": "step",
+      "caption": "MONEDA Y TASA",
+      "speak": "Guarda la tasa y de dónde salió. Así justificas el costo en bolívares el día que te pregunten el número.",
+      "still": "compras"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "COSTO ACTUALIZADO",
+      "speak": "Al guardar, el costo unitario del catálogo se actualiza. Luego revisa Inventario.",
+      "still": null
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Button, ConfirmButton, PageHeader, Panel } from "@/components/ui";
 import { useSession } from "@/hooks/use-session";
 import { formatMoney } from "@/lib/format";
@@ -29,7 +30,12 @@ export default function EjemploPage() {
       <PageHeader
         title="Ejemplo resuelto"
         subtitle="Caso ficticio de mezcla para panquecas del manual Aprende a Costear. Cárgalo, experimenta con celdas amarillas y observa cómo cambian los verdes."
-        actions={loadButton}
+        actions={
+          <>
+            <TutorialEntry moduleHref="/ejemplo" />
+            {loadButton}
+          </>
+        }
       />
       <Banner>
         Insumos del ejemplo: Harina 1.000 g $2 · Leche 1.000 ml $1,50 · Huevo 12 und $3 · Azúcar 1.000 g $1,20.

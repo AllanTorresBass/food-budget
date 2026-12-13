@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import {
   Banner,
   Computed,
@@ -71,12 +72,13 @@ export default function BebidasPage() {
         eyebrow="Operación"
         title="Bebidas"
         subtitle="Convierte el costo por ml de una botella en jigger, shot o copa. Usa solo insumos con unidad ml."
+        actions={<TutorialEntry moduleHref="/bebidas" />}
       />
 
       {!hydrated ? (
         <Skeleton className="h-64" />
       ) : spirits.length === 0 ? (
-        <Empty>
+        <Empty action={<TutorialWhyLink moduleHref="/insumos" />}>
           No hay insumos en ml. Registra una botella en Insumos con unidad base ml (ej. ron 750 ml).
         </Empty>
       ) : (

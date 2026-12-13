@@ -1,0 +1,34 @@
+{
+  "slug": "inicio",
+  "title": "Inicio y siguiente paso",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "INICIO",
+      "speak": "Inicio es tu tablero. Te dice qué está al día, qué pide atención y cuál es el siguiente paso.",
+      "still": null
+    },
+    {
+      "id": "01-vacio",
+      "kind": "step",
+      "caption": "SIN DATOS",
+      "speak": "Si no hay insumos ni recetas, te invita a cargar el ejemplo de panquecas o a registrar el primer insumo.",
+      "still": "home-empty"
+    },
+    {
+      "id": "02-datos",
+      "kind": "step",
+      "caption": "CON DATOS",
+      "speak": "Con datos ves el recorrido, el food cost y la lista Requiere atención: precios viejos, dueño sin tarifa, fichas huérfanas.",
+      "still": "home-data"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "SIGUE EL BOTÓN",
+      "speak": "Pon el nombre del negocio y la moneda de control. Luego sigue el botón Siguiente del recorrido.",
+      "still": null
+    }
+  ]
+}

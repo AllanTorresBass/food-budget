@@ -30,6 +30,7 @@ Síntesis operativa de **Aprende a Costear** y **Costear para Crecer** (Chef Jul
 
 - Cursor rules: [`.cursor/rules/`](../.cursor/rules/)
 - Checklist de PR: [`engineering/CODE_REVIEW_CHECKLIST.md`](./engineering/CODE_REVIEW_CHECKLIST.md)
+- Videos de tutoriales: [`engineering/how-to-make-a-tutorial-video.md`](./engineering/how-to-make-a-tutorial-video.md)
 
 ## Fuentes originales
 

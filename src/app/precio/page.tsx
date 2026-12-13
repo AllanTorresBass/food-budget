@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useEffect, useMemo, useState } from "react";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -219,6 +220,7 @@ function PrecioContent() {
         eyebrow="Paso 4"
         title="Precio de venta"
         subtitle="Precio = costo directo ÷ (1 − margen − cargo del canal). Margen no es multiplicar por tres, y la contribución no es utilidad neta."
+        actions={<TutorialEntry moduleHref="/precio" />}
       />
       <Banner tone="warn">
         Antes de aceptar un precio: ¿están los ingredientes reales, el empaque y las comisiones? ¿El
@@ -233,9 +235,12 @@ function PrecioContent() {
           ) : state.recipes.length === 0 ? (
             <Empty
               action={
-                <Link href="/recetas" className="text-sm font-medium text-primary hover:underline">
-                  Crear una receta
-                </Link>
+                <span className="flex flex-col items-center gap-2">
+                  <Link href="/recetas" className="text-sm font-medium text-primary hover:underline">
+                    Crear una receta
+                  </Link>
+                  <TutorialWhyLink moduleHref="/recetas" />
+                </span>
               }
             >
               Necesitas al menos una receta costeada.

@@ -2,6 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Banner,
@@ -58,6 +59,7 @@ export default function GastosPage() {
         eyebrow="Operación"
         title="Gastos indirectos"
         subtitle="Alquiler, servicios, software: un solo lugar por gasto. No los metas también dentro de la ficha del plato."
+        actions={<TutorialEntry moduleHref="/gastos" />}
       />
 
       {!hydrated ? (

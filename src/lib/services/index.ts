@@ -16,3 +16,5 @@ export { gastosService, GastosService } from "./gastos/GastosService";
 export { menuService, MenuService } from "./menu/MenuService";
 export { orgService, OrgService } from "./org/OrgService";
 export { auditLogService, AuditLogService } from "./audit/AuditLogService";
+export { tutorialesLocalService, TutorialesLocalService } from "./tutoriales/TutorialesLocalService";
+
