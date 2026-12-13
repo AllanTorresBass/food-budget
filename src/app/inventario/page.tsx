@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CogsBridge } from "@/components/inventario/cogs-bridge";
 import { MovementsList } from "@/components/inventario/movements-list";
 import { StockTable } from "@/components/inventario/stock-table";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Empty, PageHeader, Panel, Segmented, Skeleton, linkButtonClass } from "@/components/ui";
 import { useInventario } from "@/hooks/use-inventario";
 
@@ -23,10 +24,13 @@ export default function InventarioPage() {
         title="Inventario y costo de ventas"
         subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las compras suman stock; cada venta descuenta el consumo de la ficha técnica."
         actions={
-          <Link href="/compras" className={linkButtonClass.primary}>
-            <Plus className="size-4" aria-hidden />
-            Registrar compra
-          </Link>
+          <>
+            <TutorialEntry moduleHref="/inventario" />
+            <Link href="/compras" className={linkButtonClass.primary}>
+              <Plus className="size-4" aria-hidden />
+              Registrar compra
+            </Link>
+          </>
         }
       />
 
@@ -38,9 +42,12 @@ export default function InventarioPage() {
       ) : state.ingredients.length === 0 ? (
         <Empty
           action={
-            <Link href="/insumos" className={linkButtonClass.primary}>
-              Registrar un insumo
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/insumos" className={linkButtonClass.primary}>
+                Registrar un insumo
+              </Link>
+              <TutorialWhyLink moduleHref="/insumos" />
+            </span>
           }
         >
           El inventario se construye a partir de tus insumos. Registra el primero y luego tus compras.

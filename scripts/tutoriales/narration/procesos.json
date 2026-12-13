@@ -1,0 +1,34 @@
+{
+  "slug": "procesos",
+  "title": "Procesos multi-etapa",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "PROCESOS",
+      "speak": "Encadena limpieza, cocción y porcionado con un solo costo de compra.",
+      "still": null
+    },
+    {
+      "id": "01-cadena",
+      "kind": "step",
+      "caption": "ETAPAS",
+      "speak": "La salida de una etapa es la entrada de la siguiente. Completa todas las cantidades.",
+      "still": "procesos"
+    },
+    {
+      "id": "02-una",
+      "kind": "step",
+      "caption": "USABLE FINAL",
+      "speak": "El costo usable es compra dividido entre la última salida. Aplícalo al insumo una sola vez.",
+      "still": "procesos"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "SIN DOBLE MERMA",
+      "speak": "No registres cada etapa como un rendimiento aparte que vuelve a dividir el mismo bolívar.",
+      "still": null
+    }
+  ]
+}

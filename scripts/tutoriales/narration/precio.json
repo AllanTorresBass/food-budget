@@ -1,0 +1,34 @@
+{
+  "slug": "precio",
+  "title": "Precio, margen y canal",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "PRECIO DE VENTA",
+      "speak": "Acá armamos juntos un precio orientativo que cubre costo directo, margen y comisión del canal.",
+      "still": null
+    },
+    {
+      "id": "01-formula",
+      "kind": "step",
+      "caption": "LA FÓRMULA",
+      "speak": "Precio es costo directo dividido entre uno menos margen menos cargo del canal. Si la suma llega a cien, no hay precio posible.",
+      "still": "precio"
+    },
+    {
+      "id": "02-canal",
+      "kind": "step",
+      "caption": "CANAL",
+      "speak": "Compara mostrador y plataforma. El fee va en el denominador, no como un extra después. Contribución no es utilidad neta.",
+      "still": "precio"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "ANTES DE PUBLICAR",
+      "speak": "Revisa ingredientes reales, empaque y comisiones. El mercado y tus gastos fijos también cuentan.",
+      "still": null
+    }
+  ]
+}

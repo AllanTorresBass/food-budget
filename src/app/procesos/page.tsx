@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Banner,
@@ -96,12 +97,15 @@ export default function ProcesosPage() {
         eyebrow="Operación"
         title="Procesos / transformación"
         subtitle="Encadena etapas (limpieza → cocción → porcionado). El costo de compra se aplica una sola vez al usable final."
+        actions={<TutorialEntry moduleHref="/procesos" />}
       />
 
       {!hydrated ? (
         <Skeleton className="h-64" />
       ) : state.ingredients.length === 0 ? (
-        <Empty>Registra insumos antes de modelar un proceso.</Empty>
+        <Empty action={<TutorialWhyLink moduleHref="/insumos" />}>
+          Registra insumos antes de modelar un proceso.
+        </Empty>
       ) : (
         <>
           <Banner tone="warn">

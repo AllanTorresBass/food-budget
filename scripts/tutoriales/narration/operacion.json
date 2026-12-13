@@ -1,0 +1,55 @@
+{
+  "slug": "operacion",
+  "title": "Comprar, stockear y vender",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "COMPRAR, STOCKEAR Y VENDER",
+      "speak": "Cuando ya tienes fichas, la operación deja el rastro real: facturas, stock, tu hora y lo que vendes.",
+      "still": null
+    },
+    {
+      "id": "01-compras",
+      "kind": "step",
+      "caption": "COMPRAS Y TASA",
+      "speak": "Vamos a registrar la factura con moneda y tasa. Cada compra actualiza el costo del insumo y justifica el número.",
+      "still": "compras"
+    },
+    {
+      "id": "02-inventario",
+      "kind": "step",
+      "caption": "INVENTARIO",
+      "speak": "Las compras suman stock. Las ventas deberían descontar el consumo de la ficha. Aquí ves existencias y costo de ventas.",
+      "still": "inventario"
+    },
+    {
+      "id": "03-mano",
+      "kind": "step",
+      "caption": "TU HORA",
+      "speak": "Valora tu hora productiva. El dueño no es gratis. Sin tarifa, el margen parece artificial.",
+      "still": "mano-obra"
+    },
+    {
+      "id": "04-gastos",
+      "kind": "step",
+      "caption": "GASTOS",
+      "speak": "Alquiler y servicios van una sola vez en Gastos. No los metas otra vez dentro del precio del plato.",
+      "still": "gastos"
+    },
+    {
+      "id": "05-ventas",
+      "kind": "step",
+      "caption": "VENTAS",
+      "speak": "Vamos a registrar unidades y canal. Contribución es precio neto menos costo variable de ese momento.",
+      "still": "ventas"
+    },
+    {
+      "id": "06-end",
+      "kind": "end",
+      "caption": "DATOS DEL MISMO PERIODO",
+      "speak": "Compara productos y canales del mismo periodo. Con eso el menú y la auditoría tienen sentido.",
+      "still": null
+    }
+  ]
+}

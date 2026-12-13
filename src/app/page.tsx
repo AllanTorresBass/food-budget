@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { AttentionList } from "@/components/home/attention-list";
 import { DataTools } from "@/components/home/data-tools";
 import { Journey } from "@/components/home/journey";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import { Badge, Button, Empty, Field, Input, PageHeader, Panel, PanelTitle, Select, Skeleton, Stat } from "@/components/ui";
 import { foodCostSnapshot, replacementCostAlerts } from "@/lib/analytics";
@@ -65,6 +66,7 @@ export default function HomePage() {
           eyebrow="Bienvenido"
           title="Descubre cuánto cuesta producir antes de decidir cuánto cobrar"
           subtitle="Registra tus insumos, arma recetas y obtén un precio con margen real. Todo queda guardado en este navegador."
+          actions={<TutorialEntry moduleHref="/" />}
         />
         <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex-1">
@@ -90,6 +92,12 @@ export default function HomePage() {
             >
               Registrar un insumo
             </Link>
+            <Link
+              href="/tutoriales?from=empty-state"
+              className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-primary hover:underline"
+            >
+              Ver tutoriales
+            </Link>
           </div>
         </Panel>
         <Journey steps={journey} nextKey={next?.key} />
@@ -105,14 +113,17 @@ export default function HomePage() {
         title="Resumen de costos"
         subtitle="Qué está al día, qué cambió y cuál es el siguiente paso."
         actions={
-          next ? (
-            <Link
-              href={next.href}
-              className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110"
-            >
-              Siguiente: {next.label}
-            </Link>
-          ) : null
+          <>
+            <TutorialEntry moduleHref="/" />
+            {next ? (
+              <Link
+                href={next.href}
+                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110"
+              >
+                Siguiente: {next.label}
+              </Link>
+            ) : null}
+          </>
         }
       />
 

@@ -1,0 +1,55 @@
+{
+  "slug": "fundamentos",
+  "title": "Del insumo al precio",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "DEL INSUMO AL PRECIO",
+      "speak": "Te acompaño en esta jornada: es el ciclo mínimo: registrar lo que compras, armar la ficha y obtener un precio con margen real.",
+      "still": null
+    },
+    {
+      "id": "01-recorrido",
+      "kind": "step",
+      "caption": "TU RECORRIDO",
+      "speak": "En Inicio ves Tu recorrido. Cuatro pasos. La merma es opcional. El siguiente paso siempre te indica dónde seguir.",
+      "still": "home-empty"
+    },
+    {
+      "id": "02-insumos",
+      "kind": "step",
+      "caption": "INSUMOS",
+      "speak": "Empiezas por el empaque completo: precio pagado y gramos, mililitros o unidades. La app te da el costo por unidad base.",
+      "still": "insumos"
+    },
+    {
+      "id": "03-merma",
+      "kind": "step",
+      "caption": "MERMA OPCIONAL",
+      "speak": "Solo mide merma si el insumo no se usa entero. Si usas el paquete completo, salta este paso.",
+      "still": "rendimiento"
+    },
+    {
+      "id": "04-recetas",
+      "kind": "step",
+      "caption": "RECETA",
+      "speak": "En la receta escribes lo que usas, no lo que compraste. El costo por porción sale solo.",
+      "still": "recetas"
+    },
+    {
+      "id": "05-precio",
+      "kind": "step",
+      "caption": "PRECIO",
+      "speak": "El precio es costo directo dividido entre uno menos margen menos fee del canal. No es un markup por tres.",
+      "still": "precio"
+    },
+    {
+      "id": "06-end",
+      "kind": "end",
+      "caption": "LISTO PARA OPERAR",
+      "speak": "Con una receta costeada y un precio, ya puedes pasar a compras, inventario y ventas. Costear primero, cobrar después.",
+      "still": null
+    }
+  ]
+}

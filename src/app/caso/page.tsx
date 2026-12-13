@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Badge, PageHeader, Panel, PanelTitle, Skeleton, Stat } from "@/components/ui";
 import { useSession } from "@/hooks/use-session";
 import { presetFor } from "@/lib/business-presets";
@@ -50,6 +51,7 @@ export default function CasoPage() {
         eyebrow="Aprender"
         title="Caso integrado"
         subtitle="Recorrido guiado (módulos M13/M15): proteína → ficha → mano de obra → precio por canal."
+        actions={<TutorialEntry moduleHref="/caso" />}
       />
 
       {!hydrated ? (

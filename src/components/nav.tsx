@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   Package,
   Receipt,
+  PlayCircle,
   Route,
   Scale,
   ShoppingCart,
@@ -159,6 +160,13 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Aprender",
     items: [
+      {
+        href: "/tutoriales",
+        label: "Tutoriales",
+        description: "Para qué, cuándo, por qué y un video por jornada",
+        icon: PlayCircle,
+        keywords: "ayuda video guia tutorial aprender",
+      },
       {
         href: "/caso",
         label: "Caso guiado",

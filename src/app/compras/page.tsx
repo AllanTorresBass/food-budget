@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { PurchaseForm } from "@/components/compras/purchase-form";
 import { PurchaseHistory } from "@/components/compras/purchase-history";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Empty, PageHeader, Skeleton, Stat, linkButtonClass } from "@/components/ui";
 import { useCompras } from "@/hooks/use-compras";
 import { formatMoney, formatRelativeDays } from "@/lib/format";
@@ -27,10 +28,13 @@ export default function ComprasPage() {
         title="Compras"
         subtitle="Registra lo que pagaste, en qué moneda y con qué tasa. Cada compra actualiza el costo del insumo y deja el rastro para justificarlo."
         actions={
-          <Link href="/inventario" className={linkButtonClass.secondary}>
-            Ver inventario
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          <>
+            <TutorialEntry moduleHref="/compras" />
+            <Link href="/inventario" className={linkButtonClass.secondary}>
+              Ver inventario
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </>
         }
       />
 
@@ -46,9 +50,12 @@ export default function ComprasPage() {
       ) : state.ingredients.length === 0 ? (
         <Empty
           action={
-            <Link href="/insumos" className={linkButtonClass.primary}>
-              Registrar un insumo
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/insumos" className={linkButtonClass.primary}>
+                Registrar un insumo
+              </Link>
+              <TutorialWhyLink moduleHref="/insumos" />
+            </span>
           }
         >
           Para registrar una compra primero necesitas al menos un insumo en tu catálogo.

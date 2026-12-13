@@ -1,0 +1,34 @@
+{
+  "slug": "bebidas",
+  "title": "Bebidas: jigger y copa",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "BEBIDAS",
+      "speak": "Vamos a pasar del costo de la botella al costo de un servicio medido. Solo insumos en mililitros.",
+      "still": null
+    },
+    {
+      "id": "01-jigger",
+      "kind": "step",
+      "caption": "FRACCIONAR",
+      "speak": "Elige la botella y el pour: jigger, shot o copa. El costo por mililitro ya vino del catálogo.",
+      "still": "bebidas"
+    },
+    {
+      "id": "02-trampa",
+      "kind": "step",
+      "caption": "SIN REMARCAR MERMA",
+      "speak": "No reaplicas merma en el trago. La botella se pagó completa. Aquí solo partes.",
+      "still": "bebidas"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "DEJA EL OJO",
+      "speak": "Servir a ojo es merma invisible. El jigger la vuelve número.",
+      "still": null
+    }
+  ]
+}

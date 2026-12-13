@@ -1,5 +1,6 @@
 "use client";
 
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Empty, PageHeader, Panel } from "@/components/ui";
 import { useMenu } from "@/hooks/use-menu";
 import { formatMoney } from "@/lib/format";
@@ -28,6 +29,7 @@ export default function MenuPage() {
       <PageHeader
         title="Ingeniería de menú"
         subtitle="Cruza popularidad (unidades) y contribución. Trabaja con el mismo periodo y criterios consistentes."
+        actions={<TutorialEntry moduleHref="/menu" />}
       />
       <Banner>
         Clasificación por mediana de unidades y contribución del periodo registrado.
@@ -35,7 +37,9 @@ export default function MenuPage() {
 
       <Panel className="mt-6">
         {!hasSales || rows.length === 0 ? (
-          <Empty>Necesitas recetas y ventas para clasificar el menú.</Empty>
+          <Empty action={<TutorialWhyLink moduleHref="/ventas" />}>
+            Necesitas recetas y ventas para clasificar el menú.
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">

@@ -1,0 +1,48 @@
+{
+  "slug": "la-app",
+  "title": "Qué es Food Budget",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "QUÉ ES FOOD BUDGET",
+      "speak": "Hola. Soy tu guía en Food Budget. Acá te cuento para qué sirve, cuándo abrirla y por qué costear antes de cobrar.",
+      "still": null
+    },
+    {
+      "id": "01-para-que",
+      "kind": "step",
+      "caption": "PARA QUÉ",
+      "speak": "Sirve para saber cuánto te cuesta producir un plato de verdad. No es una caja registradora: es tu cuaderno de costos.",
+      "still": "hub"
+    },
+    {
+      "id": "02-cuando",
+      "kind": "step",
+      "caption": "CUÁNDO",
+      "speak": "Úsala cuando armes carta, subas precios, compres insumos, o cuando el margen se ve bien pero tú trabajas gratis.",
+      "still": "hub"
+    },
+    {
+      "id": "03-porque",
+      "kind": "step",
+      "caption": "POR QUÉ",
+      "speak": "En Venezuela el costo de reposición cambia. Si no mides, cobras a ojo y el negocio come de tu bolsillo.",
+      "still": "home-empty"
+    },
+    {
+      "id": "04-nav",
+      "kind": "step",
+      "caption": "CÓMO ESTÁ ORGANIZADA",
+      "speak": "La app sigue el método: Fundamentos, Operación, Análisis y Aprender. Empieza por Fundamentos si tu catálogo está vacío.",
+      "still": "nav"
+    },
+    {
+      "id": "05-end",
+      "kind": "end",
+      "caption": "COSTEAR PRIMERO. COBRAR DESPUÉS.",
+      "speak": "Cuando estés lista, abre la jornada Del insumo al precio, o carga el ejemplo de panquecas para ver un caso resuelto.",
+      "still": null
+    }
+  ]
+}

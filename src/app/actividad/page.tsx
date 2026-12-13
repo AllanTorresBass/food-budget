@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { Badge, Button, Empty, Field, PageHeader, Panel, Select, Skeleton } from "@/components/ui";
 import { useActividad } from "@/hooks/use-actividad";
 import type { ActivityEntity, ActivityEvent } from "@/types";
@@ -67,10 +68,13 @@ export default function ActividadPage() {
         title="Actividad"
         subtitle="Qué cambió, cuándo, dónde y por qué. Cada modificación queda registrada con su valor anterior y el nuevo."
         actions={
-          <Button variant="secondary" onClick={download} disabled={events.length === 0}>
-            <Download className="size-4" aria-hidden />
-            Exportar CSV
-          </Button>
+          <>
+            <TutorialEntry moduleHref="/actividad" />
+            <Button variant="secondary" onClick={download} disabled={events.length === 0}>
+              <Download className="size-4" aria-hidden />
+              Exportar CSV
+            </Button>
+          </>
         }
       />
 

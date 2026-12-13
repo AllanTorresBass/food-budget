@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import {
   Banner,
   Button,
@@ -62,6 +63,7 @@ export default function AuditoriaPage() {
       <PageHeader
         title="Auditoría teórico vs real"
         subtitle="Teórico = ventas × ficha. Real = inventario y movimientos. Una diferencia no es automáticamente robo: valida el dato, identifica la causa, corrige el proceso."
+        actions={<TutorialEntry moduleHref="/auditoria" />}
       />
       <Banner tone="warn">
         Causas frecuentes: porciones mayores, ficha desactualizada, mermas no documentadas, cortesías, errores de conteo.

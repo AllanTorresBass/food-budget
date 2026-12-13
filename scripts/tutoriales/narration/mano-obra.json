@@ -1,0 +1,34 @@
+{
+  "slug": "mano-obra",
+  "title": "Mano de obra productiva",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "MANO DE OBRA",
+      "speak": "Vamos a convertir lo que necesitas ganar en un costo por hora que sí trabajas produciendo.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "HORAS PRODUCTIVAS",
+      "speak": "No uses las veinticuatro horas del reloj. Usa las horas de fogón, las que realmente produces.",
+      "still": "mano-obra"
+    },
+    {
+      "id": "02-dueno",
+      "kind": "step",
+      "caption": "EL DUEÑO CUENTA",
+      "speak": "Que no te pagues un salario formal no significa que tu trabajo sea gratis. Incluye al menos tu tarifa.",
+      "still": "mano-obra"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "LUEGO AL PRECIO",
+      "speak": "Con la tarifa guardada puedes usarla en el precio por porción. El margen deja de ser teatro.",
+      "still": null
+    }
+  ]
+}

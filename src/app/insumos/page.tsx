@@ -2,6 +2,7 @@
 
 import { Pencil, Search, Trash2 } from "lucide-react";
 import { type FormEvent, useMemo, useState } from "react";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -143,6 +144,7 @@ export default function InsumosPage() {
         eyebrow="Paso 1"
         title="Mis insumos"
         subtitle="Escribe el empaque completo tal como lo compras; el sistema calcula cuánto cuesta cada gramo, mililitro o unidad."
+        actions={<TutorialEntry moduleHref="/insumos" />}
       />
       <Banner>
         Conversiones: 1 kg = 1.000 g y 1 L = 1.000 ml. Si pagaste $2 por 1.000 g y ves $2 por gramo,

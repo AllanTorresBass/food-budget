@@ -3,6 +3,7 @@
 import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -133,6 +134,7 @@ export default function RecetasPage() {
         eyebrow="Paso 3"
         title="Recetas y fichas técnicas"
         subtitle="Elige insumos del catálogo y escribe la cantidad realmente usada, no la comprada. El costo por porción se calcula solo."
+        actions={<TutorialEntry moduleHref="/recetas" />}
       />
       <Banner>
         Errores frecuentes: escribir 0,3 en vez de 300 g, mezclar unidades, olvidar las porciones.
@@ -141,9 +143,12 @@ export default function RecetasPage() {
       {hydrated && state.ingredients.length === 0 ? (
         <Empty
           action={
-            <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
-              Ir a insumos
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
+                Ir a insumos
+              </Link>
+              <TutorialWhyLink moduleHref="/insumos" />
+            </span>
           }
         >
           Primero registra tus insumos; las recetas se arman con ellos.
