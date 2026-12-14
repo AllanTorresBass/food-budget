@@ -26,6 +26,8 @@ Necesitás:
 
 **Catálogo vivo:** [`src/lib/tutoriales/catalog.ts`](../../src/lib/tutoriales/catalog.ts). El `slug` de la lección es el nombre del archivo (`recetas` → `public/tutoriales/recetas.mp4`). Los `scriptBeats` y `transcript` de esa lección son el guion base.
 
+**Walk continuo:** `WALK_ORDER` aplana cada jornada (`JOURNEY_SEQUENCE` + `JOURNEY_MODULES`) y coloca `ejemplo` después de `caso`. Prev/siguiente en el player siguen ese orden (puente al final de cada cadena). Si agregás una lección nueva, metela en `JOURNEY_MODULES` (o en el punto de `WALK_ORDER` que corresponda) para que no quede huérfana.
+
 | Lección (slug) | Qué puede hacer la grabación | Qué evitar |
 | :---- | :---- | :---- |
 | `la-app`, `inicio` | Mostrar Inicio vacío o con ejemplo. Abrir Tutoriales. | Inventar precios “de mercado”. |
@@ -148,7 +150,7 @@ videoUrl: "/tutoriales/recetas.mp4",
 
 2. Ajustá `durationMin` al largo real (redondeado hacia arriba a minutos).  
 3. Revisá que `transcript`, `checklist` y `traps` sigan alineados con lo que se ve y se oye.  
-4. Abrí `/tutoriales/{slug}` en la app. Confirmá título, duración, subtítulos y que “Practicar en …” lleva a la pantalla correcta.  
+4. Abrí `/tutoriales/{slug}` en la app. Confirmá título, duración, subtítulos, barra de secuencia, prev/siguiente (dock móvil / header desktop) y que “Practicar en …” lleva a la pantalla correcta.  
 5. Borrá la carpeta temp (frames, audio, `node_modules` del TTS). Commit: MP4 + VTT + cambio de catálogo + esta guía si cambió. Sin secretos ni datos de clientes.
 
 **Alternativa remota:** si `videoUrl` es un enlace de YouTube o Vimeo, el player embebe ese video (sin `.vtt` local). Preferí MP4 local cuando querés subtítulos y offline en el mismo repo.

@@ -9,10 +9,21 @@ import { WhyWhenWhat } from "@/components/tutoriales/why-when-what";
 import { useTutoriales } from "@/hooks/use-tutoriales";
 
 export function TutorialesHub() {
-  const { hydrated, progress, stats, journeys, moduleGroups, catalog, search, bySlug } = useTutoriales();
+  const {
+    hydrated,
+    progress,
+    stats,
+    journeys,
+    moduleGroups,
+    catalog,
+    search,
+    bySlug,
+    continueSlug,
+  } = useTutoriales();
   const [query, setQuery] = useState("");
   const intro = bySlug("la-app");
-  const last = progress.lastSlug ? bySlug(progress.lastSlug) : undefined;
+  const continueTarget = bySlug(continueSlug());
+  const hasStarted = Boolean(progress.lastSlug) || stats.viewed > 0;
 
   const filtered = useMemo(() => (query.trim() ? search(query) : catalog), [query, search, catalog]);
   const isFilter = query.trim().length > 0;
@@ -35,7 +46,7 @@ export function TutorialesHub() {
     <div className="flex flex-col gap-8">
       {intro ? <WhyWhenWhat lesson={intro} /> : null}
 
-      {!last && intro?.videoUrl ? (
+      {!hasStarted && intro?.videoUrl ? (
         <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <PanelTitle>Empezá por aquí</PanelTitle>
@@ -76,9 +87,12 @@ export function TutorialesHub() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {last ? (
-            <Link href={`/tutoriales/${last.slug}?from=hub`} className={linkButtonClass.primary}>
-              Continuar: {last.title}
+          {hasStarted && continueTarget ? (
+            <Link
+              href={`/tutoriales/${continueTarget.slug}?from=hub`}
+              className={linkButtonClass.primary}
+            >
+              Continuar: {continueTarget.title}
             </Link>
           ) : (
             <Link href="/tutoriales/fundamentos?from=hub" className={linkButtonClass.primary}>

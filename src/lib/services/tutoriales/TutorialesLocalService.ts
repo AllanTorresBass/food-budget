@@ -3,10 +3,13 @@ import {
   JOURNEY_SEQUENCE,
   MODULE_GROUPS,
   TUTORIAL_LESSONS,
+  continueSlug,
   getLessonByHref,
   getLessonBySlug,
+  journeyOutline,
   lessonsOfKind,
   neighborSlugs,
+  walkPosition,
 } from "@/lib/tutoriales/catalog";
 import { parseVideoEmbed } from "@/lib/tutoriales/embed";
 import {
@@ -53,6 +56,18 @@ export class TutorialesLocalService extends BaseService {
 
   neighbors(slug: string) {
     return neighborSlugs(slug);
+  }
+
+  walkPosition(slug: string) {
+    return walkPosition(slug);
+  }
+
+  journeyOutline(slug: string) {
+    return journeyOutline(slug);
+  }
+
+  continueSlug(progress: TutorialProgress): string {
+    return continueSlug(progress);
   }
 
   embed(url: string | undefined) {

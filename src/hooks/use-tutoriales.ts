@@ -21,6 +21,15 @@ export function useTutoriales() {
   const bySlug = useCallback((slug: string) => tutorialesLocalService.bySlug(slug), []);
   const byHref = useCallback((href: string) => tutorialesLocalService.byHref(href), []);
   const neighbors = useCallback((slug: string) => tutorialesLocalService.neighbors(slug), []);
+  const walkPosition = useCallback((slug: string) => tutorialesLocalService.walkPosition(slug), []);
+  const journeyOutline = useCallback(
+    (slug: string) => tutorialesLocalService.journeyOutline(slug),
+    [],
+  );
+  const continueSlug = useCallback(
+    () => tutorialesLocalService.continueSlug(progress),
+    [progress],
+  );
   const search = useCallback((query: string) => tutorialesLocalService.search(query), []);
   const embed = useCallback((url: string | undefined) => tutorialesLocalService.embed(url), []);
 
@@ -42,6 +51,9 @@ export function useTutoriales() {
     bySlug,
     byHref,
     neighbors,
+    walkPosition,
+    journeyOutline,
+    continueSlug,
     search,
     embed,
     markViewed,
