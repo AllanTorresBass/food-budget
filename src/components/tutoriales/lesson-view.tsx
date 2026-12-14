@@ -16,6 +16,37 @@ function parseSource(raw: string | undefined): TutorialSource {
   return "hub";
 }
 
+interface LessonNeighborsNavProps {
+  prev?: TutorialLesson;
+  next?: TutorialLesson;
+  placement: "top" | "bottom";
+}
+
+function LessonNeighborsNav({ prev, next, placement }: LessonNeighborsNavProps) {
+  if (!prev && !next) return null;
+  return (
+    <nav
+      className="flex flex-col gap-2 sm:flex-row sm:justify-between"
+      aria-label={placement === "top" ? "Lecciones vecinas (arriba)" : "Lecciones vecinas"}
+    >
+      {prev ? (
+        <Link href={`/tutoriales/${prev.slug}?from=hub`} className={linkButtonClass.secondary}>
+          <ArrowLeft className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{prev.title}</span>
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <Link href={`/tutoriales/${next.slug}?from=hub`} className={linkButtonClass.secondary}>
+          <span className="truncate">{next.title}</span>
+          <ArrowRight className="size-4 shrink-0" aria-hidden />
+        </Link>
+      ) : null}
+    </nav>
+  );
+}
+
 export interface LessonViewProps {
   lesson: TutorialLesson;
   source?: string;
@@ -36,6 +67,8 @@ export function LessonView({ lesson, source }: LessonViewProps) {
 
   return (
     <div className="flex flex-col gap-6">
+      <LessonNeighborsNav prev={prev} next={next} placement="top" />
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
         <div className="flex flex-col gap-6">
           <VideoPlayer lesson={lesson} embed={video} />
@@ -117,22 +150,7 @@ export function LessonView({ lesson, source }: LessonViewProps) {
         </aside>
       </div>
 
-      <nav className="flex flex-col gap-2 sm:flex-row sm:justify-between" aria-label="Lecciones vecinas">
-        {prev ? (
-          <Link href={`/tutoriales/${prev.slug}?from=hub`} className={linkButtonClass.secondary}>
-            <ArrowLeft className="size-4" aria-hidden />
-            {prev.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link href={`/tutoriales/${next.slug}?from=hub`} className={linkButtonClass.secondary}>
-            {next.title}
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        ) : null}
-      </nav>
+      <LessonNeighborsNav prev={prev} next={next} placement="bottom" />
     </div>
   );
 }
