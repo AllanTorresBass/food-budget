@@ -3,7 +3,8 @@
 import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
-import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
+import { IngredientPicker } from "@/components/recetas/ingredient-picker";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -17,7 +18,6 @@ import {
   PageHeader,
   Panel,
   PanelTitle,
-  Select,
   Skeleton,
 } from "@/components/ui";
 import { useRecetas } from "@/hooks/use-recetas";
@@ -140,25 +140,21 @@ export default function RecetasPage() {
         Errores frecuentes: escribir 0,3 en vez de 300 g, mezclar unidades, olvidar las porciones.
       </Banner>
 
-      {hydrated && state.ingredients.length === 0 ? (
-        <Empty
-          action={
-            <span className="flex flex-col items-center gap-2">
-              <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
-                Ir a insumos
-              </Link>
-              <TutorialWhyLink moduleHref="/insumos" />
-            </span>
-          }
-        >
-          Primero registra tus insumos; las recetas se arman con ellos.
-        </Empty>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           <Panel className="h-fit lg:sticky lg:top-6">
             <PanelTitle aside={editingId ? <Badge tone="warning">Editando</Badge> : undefined}>
               {editingId ? "Editar receta" : "Nueva receta"}
             </PanelTitle>
+            {hydrated && state.ingredients.length === 0 ? (
+              <Banner className="mb-4">
+                Aún no hay insumos. En cada línea usa{" "}
+                <strong className="font-medium">Nuevo insumo</strong>, o regístralos en{" "}
+                <Link href="/insumos" className="font-medium text-primary hover:underline">
+                  Insumos
+                </Link>
+                .
+              </Banner>
+            ) : null}
             <form className="grid gap-4" onSubmit={onSubmit} noValidate>
               <Field label="Nombre de la receta" error={errors.name}>
                 <Input
@@ -189,21 +185,20 @@ export default function RecetasPage() {
                 {lines.map((line, idx) => {
                   const ing = ingredientById.get(line.ingredientId);
                   const qty = Number(line.qtyUsed);
+                  const usedElsewhere = lines
+                    .map((l, i) => (i !== idx && l.ingredientId ? l.ingredientId : null))
+                    .filter((id): id is string => Boolean(id));
                   return (
                     <div key={idx} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-center gap-2">
-                      <Select
+                      <IngredientPicker
                         aria-label={`Insumo de la línea ${idx + 1}`}
                         className="input-manual"
                         value={line.ingredientId}
-                        onChange={(e) => updateLine(idx, { ingredientId: e.target.value })}
-                      >
-                        <option value="">Insumo…</option>
-                        {state.ingredients.map((i) => (
-                          <option key={i.id} value={i.id}>
-                            {i.name} ({UNIT_LABEL[i.baseUnit]})
-                          </option>
-                        ))}
-                      </Select>
+                        onChange={(ingredientId) => updateLine(idx, { ingredientId })}
+                        ingredients={state.ingredients}
+                        currency={state.controlCurrency}
+                        excludeIds={usedElsewhere}
+                      />
                       <Input
                         aria-label={`Cantidad de la línea ${idx + 1}`}
                         className="input-manual num"
@@ -354,7 +349,6 @@ export default function RecetasPage() {
             )}
           </Panel>
         </div>
-      )}
     </div>
   );
 }
