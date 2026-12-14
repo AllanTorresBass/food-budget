@@ -1,0 +1,55 @@
+{
+  "slug": "caso",
+  "title": "Caso: proteína → precio",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "CASO PROTEÍNA A PRECIO",
+      "speak": "Este caso guiado recorre un plato de verdad: pesar la proteína, armar la ficha, valorar tu hora y poner precio con canal.",
+      "still": null
+    },
+    {
+      "id": "01-caso",
+      "kind": "step",
+      "caption": "LOS CUATRO PASOS",
+      "speak": "Abre Caso guiado. Verás cuatro estaciones con check cuando las completes.",
+      "still": "caso"
+    },
+    {
+      "id": "02-rendimiento",
+      "kind": "step",
+      "caption": "RENDIMIENTO",
+      "speak": "Pesa bruto versus aprovechable una sola vez. Ese costo usable viaja a la ficha. No lo vuelvas a recortar en la receta.",
+      "still": "rendimiento"
+    },
+    {
+      "id": "03-receta",
+      "kind": "step",
+      "caption": "FICHA",
+      "speak": "Arma la ficha eligiendo insumos del catálogo. Sin texto libre. Define porciones reales.",
+      "still": "recetas"
+    },
+    {
+      "id": "04-mano",
+      "kind": "step",
+      "caption": "HORA PRODUCTIVA",
+      "speak": "Incluye al menos la tarifa del dueño. El badge de rentable no aplica si trabajas gratis.",
+      "still": "mano-obra"
+    },
+    {
+      "id": "05-precio",
+      "kind": "step",
+      "caption": "CANAL Y MARGEN",
+      "speak": "En precio, el fee de la plataforma va en el denominador junto al margen. No uses un markup por tres.",
+      "still": "precio"
+    },
+    {
+      "id": "06-end",
+      "kind": "end",
+      "caption": "PLATO CON NÚMEROS",
+      "speak": "Cuando los cuatro checks están en verde, tienes un plato costeado de punta a punta.",
+      "still": null
+    }
+  ]
+}

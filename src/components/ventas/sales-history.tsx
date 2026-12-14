@@ -4,7 +4,7 @@ import { ChevronRight, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
 import { Badge, Button, ConfirmButton, Empty, Panel, PanelTitle, Select } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useVentas } from "@/hooks/use-ventas";
 import { formatDate, formatMoney } from "@/lib/format";
 import { CHANNEL_LABELS, CHANNEL_ORDER, channelLabel, saleContribution, saleRevenue, saleUnits } from "@/lib/sales";
 import type { SalesChannel } from "@/types";
@@ -12,7 +12,7 @@ import type { SalesChannel } from "@/types";
 const PAGE_SIZE = 8;
 
 export function SalesHistory() {
-  const { state, deleteSale } = useCosting();
+  const { state, deleteSale } = useVentas();
   const { toast } = useToast();
   const control = state.controlCurrency;
   const [channel, setChannel] = useState<"all" | SalesChannel>("all");

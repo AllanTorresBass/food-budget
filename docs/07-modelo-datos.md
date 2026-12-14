@@ -2,8 +2,23 @@
 
 ## Persistencia
 
-- **MVP local:** `localStorage` (`food-budget:v1`) para el ciclo completo sin servidor.
+- **MVP local:** `localStorage` (`food-budget:v1`) vía Data layer `CostingProvider` (`src/lib/data/costing-store.tsx`).
 - **Nube:** Neon Postgres + Drizzle (`src/db/schema.ts`) + Better Auth (multi-negocio vía `organization`).
+
+## Flujo de capas (obligatorio)
+
+```
+Screen → Component → Hook → Service → Endpoint → Data
+```
+
+| Capa | Local MVP | Nube |
+|------|-----------|------|
+| Hook | `src/hooks/use-*.ts` | mismo |
+| Service | `LocalCostingService` / feature services | `InsumosService`, etc. |
+| Endpoint | (omitido; hook → service → store) | `src/app/api/v1/*` |
+| Data | `CostingProvider` + localStorage | Neon via Drizzle |
+
+UI nunca importa `@/db` ni `useCostingStore`.
 
 ## Entidades clave
 

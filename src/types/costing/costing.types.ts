@@ -1,4 +1,4 @@
-import type { BaseUnit } from "@/lib/formulas";
+export type BaseUnit = "g" | "ml" | "unit";
 
 export type Currency = "USD" | "VES";
 
@@ -126,6 +126,8 @@ export type InventoryMovement = {
   unitCostSnapshot: number;
   occurredAt: string;
   notes?: string;
+  /** Links a movement to a sale/purchase/etc. for reversal on delete. */
+  referenceId?: string;
 };
 
 export type LaborRate = {
@@ -143,6 +145,8 @@ export type SaleRecord = {
   lines: {
     id: string;
     recipeId: string;
+    /** Recipe version at sale time so historical COGS keeps the ficha used. */
+    recipeVersion: number;
     units: number;
     netUnitPrice: number;
     variableCostSnapshot: number;
@@ -195,11 +199,14 @@ export type ActivityChange = {
 export type ActivityEvent = {
   id: string;
   at: string;
+  /** Who performed the mutation (`local-user` until cloud auth cutover). */
+  actor: string;
   action: string;
   entity: ActivityEntity;
   entityId?: string;
   summary: string;
   route: string;
+  /** Why — required for destructive / recost / variance / import / reset. */
   reason?: string;
   changes?: ActivityChange[];
 };

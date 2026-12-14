@@ -393,6 +393,8 @@ export const saleLines = pgTable("sale_lines", {
   recipeId: uuid("recipe_id")
     .notNull()
     .references(() => recipes.id, { onDelete: "restrict" }),
+  /** Ficha version at sale time — historical sales keep the recipe used then. */
+  recipeVersion: integer("recipe_version").notNull().default(1),
   units: qty("units").notNull(),
   netUnitPrice: money("net_unit_price").notNull(),
   variableCostSnapshot: money("variable_cost_snapshot").notNull(),

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/toast";
 import { Badge, Button, Computed, Field, Input, Legend, Panel, PanelTitle, Select } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useVentas } from "@/hooks/use-ventas";
 import { formatMoney, formatPct } from "@/lib/format";
 import {
   CHANNEL_LABELS,
@@ -15,6 +15,7 @@ import {
   previewLine,
   suggestedPrice,
   validateSale,
+  variableUnitCostForSale,
 } from "@/lib/sales";
 import type { SalesChannel } from "@/types";
 
@@ -25,7 +26,7 @@ function newLine(): SaleDraftLine {
 }
 
 export function SaleForm() {
-  const { state, addSale } = useCosting();
+  const { state, addSale } = useVentas();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const control = state.controlCurrency;
@@ -37,7 +38,14 @@ export function SaleForm() {
   const issues = useMemo(() => validateSale(lines), [lines]);
   const previews = lines.map((l) => {
     const recipe = state.recipes.find((r) => r.id === l.recipeId);
-    return recipe ? previewLine(Number(l.units), Number(l.price), recipe.portionCost) : null;
+    if (!recipe) return null;
+    const variable = variableUnitCostForSale(
+      state.prices,
+      l.recipeId,
+      channel,
+      recipe.portionCost,
+    );
+    return previewLine(Number(l.units), Number(l.price), variable);
   });
 
   const revenue = previews.reduce((s, p) => s + (p?.revenue ?? 0), 0);

@@ -1,0 +1,34 @@
+{
+  "slug": "gastos",
+  "title": "Gastos indirectos",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "GASTOS INDIRECTOS",
+      "speak": "Alquiler, luz y software: un solo lugar por periodo. No en cada receta.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "UNA VEZ",
+      "speak": "Vamos a registrar el gasto, el monto y qué cubre. Son indirectos: no van línea a línea en la ficha.",
+      "still": "gastos"
+    },
+    {
+      "id": "02-trampa",
+      "kind": "step",
+      "caption": "NO DUPLICAR",
+      "speak": "Si los metes otra vez en Precio, pagas el alquiler dos veces en el costeo.",
+      "still": "gastos"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "MARGEN QUE AGUANTA",
+      "speak": "El precio orientativo cubre lo directo. Los fijos se miran aparte para ver si el margen aguanta el mes.",
+      "still": null
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "inventario",
+  "title": "Inventario y costo de ventas",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "INVENTARIO",
+      "speak": "Esto es tienes, cuánto vale y cuánto te costó vender según la ficha.",
+      "still": null
+    },
+    {
+      "id": "01-stock",
+      "kind": "step",
+      "caption": "EXISTENCIAS",
+      "speak": "Las compras suman. Un negativo es una alerta: vendiste más de lo registrado o la ficha no cuadra.",
+      "still": "inventario"
+    },
+    {
+      "id": "02-moves",
+      "kind": "step",
+      "caption": "MOVIMIENTOS",
+      "speak": "Revisa el historial de movimientos y el puente de costo de ventas. No ajustes stock a ojo sin movimiento.",
+      "still": "inventario"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "PUENTE COGS",
+      "speak": "Inventario conecta comprar y vender. Sin él, el costo de ventas se queda corto.",
+      "still": null
+    }
+  ]
+}

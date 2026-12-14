@@ -37,6 +37,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# tutorial video build scratch (keep public/tutoriales/*.mp4)
+.tutoriales-build/
+scripts/tutoriales/tts-vendor/node_modules/
+scripts/tutoriales/.tts-node/
+scripts/tutoriales/.tts-venv/
+scripts/tutoriales/tts-py/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

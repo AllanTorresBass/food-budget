@@ -4,15 +4,20 @@ import {
   ChefHat,
   ClipboardCheck,
   FlaskConical,
+  GlassWater,
   History,
   LayoutDashboard,
   LayoutGrid,
   Package,
   Receipt,
+  PlayCircle,
+  Route,
   Scale,
   ShoppingCart,
   Tag,
   Users,
+  Wallet,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -97,6 +102,27 @@ export const NAV_GROUPS: NavGroup[] = [
         keywords: "labor sueldo",
       },
       {
+        href: "/gastos",
+        label: "Gastos",
+        description: "Indirectos y bases de asignación",
+        icon: Wallet,
+        keywords: "alquiler servicios indirectos",
+      },
+      {
+        href: "/bebidas",
+        label: "Bebidas",
+        description: "Jigger, shot y copa",
+        icon: GlassWater,
+        keywords: "ml jigger copa",
+      },
+      {
+        href: "/procesos",
+        label: "Procesos",
+        description: "Transformación multi-etapa",
+        icon: Workflow,
+        keywords: "proceso coccion etapas",
+      },
+      {
         href: "/ventas",
         label: "Ventas",
         description: "Unidades y contribución",
@@ -134,6 +160,20 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Aprender",
     items: [
+      {
+        href: "/tutoriales",
+        label: "Tutoriales",
+        description: "Para qué, cuándo, por qué y un video por jornada",
+        icon: PlayCircle,
+        keywords: "ayuda video guia tutorial aprender",
+      },
+      {
+        href: "/caso",
+        label: "Caso guiado",
+        description: "Proteína → ficha → precio",
+        icon: Route,
+        keywords: "walkthrough integrado",
+      },
       {
         href: "/ejemplo",
         label: "Ejemplo",

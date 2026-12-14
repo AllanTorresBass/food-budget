@@ -6,12 +6,15 @@ import { useMemo } from "react";
 import { AttentionList } from "@/components/home/attention-list";
 import { DataTools } from "@/components/home/data-tools";
 import { Journey } from "@/components/home/journey";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import { Badge, Button, Empty, Field, Input, PageHeader, Panel, PanelTitle, Select, Skeleton, Stat } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { foodCostSnapshot, replacementCostAlerts } from "@/lib/analytics";
+import { presetFor } from "@/lib/business-presets";
+import { useSession } from "@/hooks/use-session";
 import { formatMoney, formatPct } from "@/lib/format";
 import { computeInsights, computeJourney, nextJourneyStep } from "@/lib/insights";
-import type { BusinessModel, Currency } from "@/lib/local-costing";
+import type { BusinessModel, Currency } from "@/types";
 
 const MODELS: { value: BusinessModel; label: string }[] = [
   { value: "casa", label: "Emprendimiento desde casa" },
@@ -41,12 +44,15 @@ function LoadingState() {
 }
 
 export default function HomePage() {
-  const { state, hydrated, setOrg, loadExample } = useCosting();
+  const { state, hydrated, setOrg, loadExample } = useSession();
   const { toast } = useToast();
 
   const insights = useMemo(() => computeInsights(state), [state]);
   const journey = useMemo(() => computeJourney(state), [state]);
   const next = nextJourneyStep(journey);
+  const foodCost = useMemo(() => foodCostSnapshot(state), [state]);
+  const replacement = useMemo(() => replacementCostAlerts(state), [state]);
+  const preset = presetFor(state.businessModel);
 
   if (!hydrated) return <LoadingState />;
 
@@ -60,6 +66,7 @@ export default function HomePage() {
           eyebrow="Bienvenido"
           title="Descubre cuánto cuesta producir antes de decidir cuánto cobrar"
           subtitle="Registra tus insumos, arma recetas y obtén un precio con margen real. Todo queda guardado en este navegador."
+          actions={<TutorialEntry moduleHref="/" />}
         />
         <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex-1">
@@ -85,6 +92,12 @@ export default function HomePage() {
             >
               Registrar un insumo
             </Link>
+            <Link
+              href="/tutoriales?from=empty-state"
+              className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-primary hover:underline"
+            >
+              Ver tutoriales
+            </Link>
           </div>
         </Panel>
         <Journey steps={journey} nextKey={next?.key} />
@@ -100,23 +113,63 @@ export default function HomePage() {
         title="Resumen de costos"
         subtitle="Qué está al día, qué cambió y cuál es el siguiente paso."
         actions={
-          next ? (
-            <Link
-              href={next.href}
-              className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110"
-            >
-              Siguiente: {next.label}
-            </Link>
-          ) : null
+          <>
+            <TutorialEntry moduleHref="/" />
+            {next ? (
+              <Link
+                href={next.href}
+                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:brightness-110"
+              >
+                Siguiente: {next.label}
+              </Link>
+            ) : null}
+          </>
         }
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Insumos" value={state.ingredients.length} />
-        <Stat label="Recetas" value={state.recipes.length} />
-        <Stat label="Precios definidos" value={state.prices.length} />
-        <Stat label="Compras" value={state.purchases.length} />
+        <Stat label="Insumos" value={state.ingredients.length} href="/insumos" />
+        <Stat label="Recetas" value={state.recipes.length} href="/recetas" />
+        <Stat
+          label="Food Cost %"
+          value={foodCost.foodCostPct != null ? formatPct(foodCost.foodCostPct, 1) : "—"}
+          hint={
+            foodCost.netSales > 0
+              ? `COGS ${formatMoney(foodCost.cogs, currency, 2)} / ventas ${formatMoney(foodCost.netSales, currency, 2)}`
+              : "Registra ventas e inventario"
+          }
+          href="/inventario"
+        />
+        <Stat
+          label="Contribución"
+          value={formatMoney(foodCost.contribution, currency, 2)}
+          hint="antes de gastos fijos"
+          href="/ventas"
+        />
       </div>
+
+      <Panel>
+        <PanelTitle aside={<Link href="/caso" className="text-sm font-medium text-primary hover:underline">Caso guiado</Link>}>
+          Preset: {preset.label}
+        </PanelTitle>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {preset.blurb} Margen orientativo {preset.suggestedMarginPct}%
+          {preset.suggestedChannelFeePct > 0
+            ? ` · canal ${preset.suggestedChannel} con fee ${preset.suggestedChannelFeePct}%`
+            : ` · canal ${preset.suggestedChannel}`}
+          . Enfoque: {preset.focus.join(", ")}.
+        </p>
+        {replacement.length > 0 ? (
+          <ul className="mt-3 space-y-1 text-sm text-warning-foreground">
+            {replacement.slice(0, 3).map((a) => (
+              <li key={a.ingredientId}>
+                {a.name}: última compra {formatPct(a.changePct, 1)} vs costo de catálogo — revisa
+                costo de reposición.
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Panel>
 
       <AttentionList insights={insights} />
 

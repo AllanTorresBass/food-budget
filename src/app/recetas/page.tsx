@@ -3,6 +3,7 @@
 import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
   Badge,
@@ -19,9 +20,8 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useRecetas } from "@/hooks/use-recetas";
 import { formatMoney } from "@/lib/format";
-import { recipeLineCost, roundMoney } from "@/lib/formulas";
 import { recipeDrift } from "@/lib/insights";
 import { effectiveIngredientCost } from "@/lib/local-costing";
 import type { RecipeFixed } from "@/types";
@@ -32,7 +32,7 @@ const blankLine = (): DraftLine => ({ ingredientId: "", qtyUsed: "" });
 const UNIT_LABEL = { g: "g", ml: "ml", unit: "u" } as const;
 
 export default function RecetasPage() {
-  const { state, hydrated, saveRecipe, deleteRecipe, recostRecipe } = useCosting();
+  const { state, hydrated, saveRecipe, deleteRecipe, recostRecipe, previewLineCost, previewPortion: previewPortionCost } = useRecetas();
   const { toast } = useToast();
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -50,10 +50,10 @@ export default function RecetasPage() {
     const ing = ingredientById.get(line.ingredientId);
     const qty = Number(line.qtyUsed);
     if (!ing || !(qty > 0)) return sum;
-    return sum + recipeLineCost(effectiveIngredientCost(ing), qty);
+    return sum + previewLineCost(effectiveIngredientCost(ing), qty);
   }, 0);
   const portionCount = Number(portions);
-  const previewPortion = portionCount > 0 ? roundMoney(previewTotal / portionCount) : 0;
+  const previewPortion = portionCount > 0 ? previewPortionCost(previewTotal, portionCount) : 0;
 
   const filledLines = lines.filter((l) => l.ingredientId || l.qtyUsed);
   const completeLines = filledLines.filter((l) => l.ingredientId && Number(l.qtyUsed) > 0);
@@ -134,6 +134,7 @@ export default function RecetasPage() {
         eyebrow="Paso 3"
         title="Recetas y fichas técnicas"
         subtitle="Elige insumos del catálogo y escribe la cantidad realmente usada, no la comprada. El costo por porción se calcula solo."
+        actions={<TutorialEntry moduleHref="/recetas" />}
       />
       <Banner>
         Errores frecuentes: escribir 0,3 en vez de 300 g, mezclar unidades, olvidar las porciones.
@@ -142,9 +143,12 @@ export default function RecetasPage() {
       {hydrated && state.ingredients.length === 0 ? (
         <Empty
           action={
-            <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
-              Ir a insumos
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/insumos" className="text-sm font-medium text-primary hover:underline">
+                Ir a insumos
+              </Link>
+              <TutorialWhyLink moduleHref="/insumos" />
+            </span>
           }
         >
           Primero registra tus insumos; las recetas se arman con ellos.
@@ -222,7 +226,7 @@ export default function RecetasPage() {
                       </Button>
                       {ing && qty > 0 ? (
                         <p className="num col-span-3 -mt-1 text-xs text-muted-foreground">
-                          = {formatMoney(recipeLineCost(effectiveIngredientCost(ing), qty), state.controlCurrency)}
+                          = {formatMoney(previewLineCost(effectiveIngredientCost(ing), qty), state.controlCurrency)}
                         </p>
                       ) : null}
                     </div>

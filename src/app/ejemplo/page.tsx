@@ -1,14 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { Banner, Button, PageHeader, Panel } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
+import { Banner, Button, ConfirmButton, PageHeader, Panel } from "@/components/ui";
+import { useSession } from "@/hooks/use-session";
 import { formatMoney } from "@/lib/format";
 
 export default function EjemploPage() {
-  const { state, loadExample } = useCosting();
+  const { state, loadExample } = useSession();
   const recipe = state.recipes.find((r) => r.name.includes("panquecas")) ?? state.recipes[0];
   const price = recipe ? state.prices.find((p) => p.recipeId === recipe.id) : undefined;
+  const hasData = state.ingredients.length + state.recipes.length > 0;
+
+  const loadButton = hasData ? (
+    <ConfirmButton
+      label="Cargar / restaurar ejemplo"
+      ariaLabel="Cargar ejemplo y reemplazar datos actuales"
+      title="Reemplaza todos los datos actuales"
+      onConfirm={loadExample}
+    />
+  ) : (
+    <Button type="button" onClick={loadExample}>
+      Cargar / restaurar ejemplo
+    </Button>
+  );
 
   return (
     <div>
@@ -16,9 +31,10 @@ export default function EjemploPage() {
         title="Ejemplo resuelto"
         subtitle="Caso ficticio de mezcla para panquecas del manual Aprende a Costear. Cárgalo, experimenta con celdas amarillas y observa cómo cambian los verdes."
         actions={
-          <Button type="button" onClick={loadExample}>
-            Cargar / restaurar ejemplo
-          </Button>
+          <>
+            <TutorialEntry moduleHref="/ejemplo" />
+            {loadButton}
+          </>
         }
       />
       <Banner>

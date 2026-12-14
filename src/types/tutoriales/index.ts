@@ -1,0 +1,16 @@
+export {
+  tutorialChapterSchema,
+  tutorialGroupSchema,
+  tutorialKindSchema,
+  tutorialLessonRecordSchema,
+  tutorialLessonSchema,
+  tutorialProgressSchema,
+  tutorialSourceSchema,
+  type TutorialChapter,
+  type TutorialGroup,
+  type TutorialKind,
+  type TutorialLesson,
+  type TutorialLessonRecord,
+  type TutorialProgress,
+  type TutorialSource,
+} from "./tutoriales.schemas";

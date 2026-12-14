@@ -2,22 +2,19 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CogsBridge } from "@/components/inventario/cogs-bridge";
 import { MovementsList } from "@/components/inventario/movements-list";
 import { StockTable } from "@/components/inventario/stock-table";
+import { TutorialEntry, TutorialWhyLink } from "@/components/tutoriales/tutorial-entry";
 import { Banner, Empty, PageHeader, Panel, Segmented, Skeleton, linkButtonClass } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
-import { buildStock, summarizeStock } from "@/lib/inventory";
+import { useInventario } from "@/hooks/use-inventario";
 
 type View = "stock" | "moves";
 
 export default function InventarioPage() {
-  const { state, hydrated } = useCosting();
+  const { state, hydrated, rows, summary, movements } = useInventario();
   const [view, setView] = useState<View>("stock");
-
-  const rows = useMemo(() => buildStock(state.ingredients, state.movements), [state.ingredients, state.movements]);
-  const summary = useMemo(() => summarizeStock(rows, state.movements), [rows, state.movements]);
   const negatives = rows.filter((r) => r.status === "negative");
 
   return (
@@ -25,12 +22,15 @@ export default function InventarioPage() {
       <PageHeader
         eyebrow="Operación"
         title="Inventario y costo de ventas"
-        subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las cortesías, desperdicios y transferencias se separan para que el costo real no se mezcle."
+        subtitle="Qué tienes, cuánto vale y cuánto te costó vender. Las compras suman stock; cada venta descuenta el consumo de la ficha técnica."
         actions={
-          <Link href="/compras" className={linkButtonClass.primary}>
-            <Plus className="size-4" aria-hidden />
-            Registrar compra
-          </Link>
+          <>
+            <TutorialEntry moduleHref="/inventario" />
+            <Link href="/compras" className={linkButtonClass.primary}>
+              <Plus className="size-4" aria-hidden />
+              Registrar compra
+            </Link>
+          </>
         }
       />
 
@@ -42,9 +42,12 @@ export default function InventarioPage() {
       ) : state.ingredients.length === 0 ? (
         <Empty
           action={
-            <Link href="/insumos" className={linkButtonClass.primary}>
-              Registrar un insumo
-            </Link>
+            <span className="flex flex-col items-center gap-2">
+              <Link href="/insumos" className={linkButtonClass.primary}>
+                Registrar un insumo
+              </Link>
+              <TutorialWhyLink moduleHref="/insumos" />
+            </span>
           }
         >
           El inventario se construye a partir de tus insumos. Registra el primero y luego tus compras.

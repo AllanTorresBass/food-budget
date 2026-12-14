@@ -18,6 +18,14 @@ export default function DocsPage() {
       <PageHeader
         title="Documentación"
         subtitle="Síntesis de Aprende a Costear y Costear para Crecer. Los archivos Markdown viven en /docs del repositorio."
+        actions={
+          <Link
+            href="/tutoriales"
+            className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            Ver tutoriales
+          </Link>
+        }
       />
       <Panel>
         <p className="text-sm text-[var(--muted)]">

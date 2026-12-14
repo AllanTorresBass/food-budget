@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { ToastProvider } from "@/components/toast";
-import { CostingProvider } from "@/lib/costing-context";
+import { CostingProvider } from "@/lib/data/costing-store";
 import "./globals.css";
 
 const ui = Instrument_Sans({
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   },
   description:
     "Plataforma de costeo gastronómico: insumos, rendimiento, fichas técnicas, precio por canal y auditoría teórico vs real.",
+  applicationName: "Food Budget",
 };
 
 export const viewport: Viewport = {

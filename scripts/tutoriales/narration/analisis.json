@@ -1,0 +1,41 @@
+{
+  "slug": "analisis",
+  "title": "Menú y teórico vs real",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "MENÚ Y TEÓRICO VS REAL",
+      "speak": "Con ventas registradas puedes decidir qué plato proteger, cuál retocar y explicar diferencias de inventario.",
+      "still": null
+    },
+    {
+      "id": "01-menu",
+      "kind": "step",
+      "caption": "INGENIERÍA DE MENÚ",
+      "speak": "El menú cruza popularidad y contribución: estrella, caballo, puzzle y perro. Cada cuadrante pide una acción distinta.",
+      "still": "menu"
+    },
+    {
+      "id": "02-auditoria",
+      "kind": "step",
+      "caption": "TEÓRICO VS REAL",
+      "speak": "Teórico es ventas por ficha. Real es lo que contaste. Una diferencia no es automáticamente un robo.",
+      "still": "auditoria"
+    },
+    {
+      "id": "03-actividad",
+      "kind": "step",
+      "caption": "ACTIVIDAD",
+      "speak": "Actividad es tu bitácora: qué cambió, cuándo, en qué pantalla y de qué a qué. Filtra y exporta si hace falta.",
+      "still": "actividad"
+    },
+    {
+      "id": "04-end",
+      "kind": "end",
+      "caption": "DECIDE CON DATOS",
+      "speak": "No clasifiques el menú con dos tickets. Espera volumen, anota la causa y corrige el proceso.",
+      "still": null
+    }
+  ]
+}

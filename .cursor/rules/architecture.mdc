@@ -38,4 +38,17 @@ Cross-feature data access: import the other feature’s **service**, never its h
 
 ## Local MVP exception
 
-Client-only costing via `CostingProvider` / `localStorage` is allowed for the Excel-parity loop until Neon sync lands. New cloud features must still follow the full layer stack.
+Client-only costing is allowed for the Excel-parity loop until Neon sync lands, **but still through the layer stack**:
+
+`Screen → Component → Hook (`src/hooks/`) → Service (`LocalCostingService`) → Data (`CostingProvider` / localStorage)`
+
+Cloud features use:
+
+`Hook → Service → Endpoint (`/api/v1/`) → Data (Neon / Drizzle)`
+
+- Screens/components import hooks only — never `@/lib/data/costing-store` or `@/db`.
+- `useCostingStore` is reserved for hooks.
+- Prefer feature hooks (`useInsumos`, `useVentas`, …) over the `useCosting` façade.
+- UI must not value-import `@/lib/formulas` — previews go through feature services.
+- `CostingPort` + `NEXT_PUBLIC_CLOUD_*` flags select local adapter vs `/api/v1` → Neon.
+- Cross-feature data access: import the other feature’s **service**, never its hooks/components.

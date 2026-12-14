@@ -1,0 +1,34 @@
+{
+  "slug": "ventas",
+  "title": "Ventas y contribución",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "VENTAS",
+      "speak": "Vamos a registrar unidades vendidas y mira qué deja cada producto después de su costo variable.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "CONTRIBUCIÓN",
+      "speak": "Contribución es precio neto menos costo variable del momento. No es utilidad neta. Necesitas una receta costeada.",
+      "still": "ventas"
+    },
+    {
+      "id": "02-periodo",
+      "kind": "step",
+      "caption": "MISMO PERIODO",
+      "speak": "Compara productos y canales del mismo periodo. Mezclar meses miente.",
+      "still": "ventas"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "BASE DEL MENÚ",
+      "speak": "Sin ventas no hay menú que clasificar ni teórico de auditoría. Cierra el día con datos.",
+      "still": null
+    }
+  ]
+}

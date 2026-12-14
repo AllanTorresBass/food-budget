@@ -1,25 +1,43 @@
 "use client";
 
-import { Download, FlaskConical, Trash2, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, FlaskConical, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 import { Button, ConfirmButton, Panel, PanelTitle } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { useCosting } from "@/lib/costing-context";
+import { useSession } from "@/hooks/use-session";
+import {
+  downloadTextFile,
+  exportPurchasesCsv,
+  exportRecipesCsv,
+  exportVariancesCsv,
+} from "@/lib/export-csv";
 
 export function DataTools() {
-  const { exportJson, importJson, loadExample, resetAll, state } = useCosting();
+  const { exportJson, importJson, loadExample, resetAll, state } = useSession();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const stamp = () => new Date().toISOString().slice(0, 10);
 
   function download() {
     const blob = new Blob([exportJson()], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `food-budget-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `food-budget-${stamp()}.json`;
     link.click();
     URL.revokeObjectURL(url);
     toast("Copia de seguridad descargada");
+  }
+
+  function downloadCsv(kind: "compras" | "fichas" | "varianzas") {
+    const map = {
+      compras: { name: `compras-${stamp()}.csv`, body: exportPurchasesCsv(state) },
+      fichas: { name: `fichas-${stamp()}.csv`, body: exportRecipesCsv(state) },
+      varianzas: { name: `varianzas-${stamp()}.csv`, body: exportVariancesCsv(state) },
+    } as const;
+    const file = map[kind];
+    downloadTextFile(file.name, file.body);
+    toast(`CSV de ${kind} descargado`);
   }
 
   async function onFile(file: File | undefined) {
@@ -55,6 +73,33 @@ export function DataTools() {
           <Download className="size-4" aria-hidden />
           Descargar copia
         </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => downloadCsv("fichas")}
+          disabled={state.recipes.length === 0}
+        >
+          <FileSpreadsheet className="size-4" aria-hidden />
+          CSV fichas
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => downloadCsv("compras")}
+          disabled={state.purchases.length === 0}
+        >
+          <FileSpreadsheet className="size-4" aria-hidden />
+          CSV compras
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => downloadCsv("varianzas")}
+          disabled={state.variances.length === 0}
+        >
+          <FileSpreadsheet className="size-4" aria-hidden />
+          CSV varianzas
+        </Button>
         <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
           <Upload className="size-4" aria-hidden />
           Importar
@@ -68,17 +113,30 @@ export function DataTools() {
           aria-label="Archivo de copia de seguridad"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            loadExample();
-            toast("Ejemplo cargado");
-          }}
-        >
-          <FlaskConical className="size-4" aria-hidden />
-          Cargar ejemplo
-        </Button>
+        {hasData ? (
+          <ConfirmButton
+            label="Cargar ejemplo"
+            ariaLabel="Cargar ejemplo y reemplazar datos actuales"
+            title="Reemplaza todos los datos actuales"
+            icon={<FlaskConical className="size-4" aria-hidden />}
+            onConfirm={() => {
+              loadExample();
+              toast("Ejemplo cargado");
+            }}
+          />
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              loadExample();
+              toast("Ejemplo cargado");
+            }}
+          >
+            <FlaskConical className="size-4" aria-hidden />
+            Cargar ejemplo
+          </Button>
+        )}
         <ConfirmButton
           label="Borrar todo"
           ariaLabel="Borrar todos los datos"

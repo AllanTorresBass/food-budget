@@ -1,0 +1,34 @@
+{
+  "slug": "rendimiento",
+  "title": "Rendimiento y merma",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "RENDIMIENTO Y MERMA",
+      "speak": "Algunos insumos no se usan completos. Aquí mides bruto versus aprovechable. Si usas el paquete entero, este paso es opcional.",
+      "still": null
+    },
+    {
+      "id": "01-medir",
+      "kind": "step",
+      "caption": "BRUTO VS USABLE",
+      "speak": "Pesas con báscula. El costo usable es lo que pagaste dividido entre lo que queda.",
+      "still": "rendimiento"
+    },
+    {
+      "id": "02-trampa",
+      "kind": "step",
+      "caption": "UNA SOLA VEZ",
+      "speak": "Ojo con la doble merma: si activas costo aprovechable en el insumo, no descuentes esa merma otra vez en la receta.",
+      "still": "rendimiento"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "APLICA UNA VEZ",
+      "speak": "Una medición honesta y una sola aplicación al catálogo. Listo para la ficha.",
+      "still": null
+    }
+  ]
+}

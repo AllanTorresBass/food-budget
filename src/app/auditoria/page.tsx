@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import {
   Banner,
   Button,
@@ -13,12 +14,11 @@ import {
   Select,
   Textarea,
 } from "@/components/ui";
-import { useCosting } from "@/lib/costing-context";
+import { useAuditoria } from "@/hooks/use-auditoria";
 import { formatMoney, formatPct } from "@/lib/format";
-import { consumptionVariance, roundMoney, varianceValue } from "@/lib/formulas";
 
 export default function AuditoriaPage() {
-  const { state, addVariance } = useCosting();
+  const { state, addVariance, previewVariance } = useAuditoria();
   const [ingredientId, setIngredientId] = useState("");
   const [theoretical, setTheoretical] = useState("");
   const [actual, setActual] = useState("");
@@ -28,15 +28,10 @@ export default function AuditoriaPage() {
   const [error, setError] = useState<string | null>(null);
 
   const ing = state.ingredients.find((i) => i.id === ingredientId);
-  let preview = null as null | { qty: number; pct: number; value: number };
+  let preview = null as null | { qtyDiff: number; pctDiff: number; valueDiff: number };
   try {
     if (theoretical && actual && ing) {
-      const v = consumptionVariance(Number(actual), Number(theoretical));
-      preview = {
-        qty: roundMoney(v.qty),
-        pct: Number.isFinite(v.pct) ? roundMoney(v.pct, 2) : 0,
-        value: roundMoney(varianceValue(v.qty, ing.unitCost)),
-      };
+      preview = previewVariance(Number(theoretical), Number(actual), ing.unitCost);
     }
   } catch {
     preview = null;
@@ -52,7 +47,7 @@ export default function AuditoriaPage() {
         theoreticalQty: Number(theoretical),
         actualQty: Number(actual),
         unitCost: ing.unitCost,
-        rootCause: rootCause || undefined,
+        rootCause: rootCause.trim() || "Sin causa registrada",
         correctiveAction: action || undefined,
         ownerName: owner || undefined,
       });
@@ -68,6 +63,7 @@ export default function AuditoriaPage() {
       <PageHeader
         title="Auditoría teórico vs real"
         subtitle="Teórico = ventas × ficha. Real = inventario y movimientos. Una diferencia no es automáticamente robo: valida el dato, identifica la causa, corrige el proceso."
+        actions={<TutorialEntry moduleHref="/auditoria" />}
       />
       <Banner tone="warn">
         Causas frecuentes: porciones mayores, ficha desactualizada, mermas no documentadas, cortesías, errores de conteo.
@@ -96,9 +92,9 @@ export default function AuditoriaPage() {
             </div>
             {preview ? (
               <div className="grid grid-cols-3 gap-2">
-                <Computed label="Diff cantidad" value={String(preview.qty)} />
-                <Computed label="Diff %" value={formatPct(preview.pct)} />
-                <Computed label="Diff valor" value={formatMoney(preview.value, state.controlCurrency)} />
+                <Computed label="Diff cantidad" value={String(preview.qtyDiff)} />
+                <Computed label="Diff %" value={formatPct(Number.isFinite(preview.pctDiff) ? preview.pctDiff : 0)} />
+                <Computed label="Diff valor" value={formatMoney(preview.valueDiff, state.controlCurrency)} />
               </div>
             ) : null}
             <Field label="Causa probable">

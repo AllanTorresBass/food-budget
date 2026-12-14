@@ -1,0 +1,34 @@
+{
+  "slug": "ejemplo",
+  "title": "Ejemplo de panquecas",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "EJEMPLO RESUELTO",
+      "speak": "Te muestro un caso ficticio del manual: harina, leche, huevo y azúcar ya armados para unas seis porciones.",
+      "still": null
+    },
+    {
+      "id": "01-cargar",
+      "kind": "step",
+      "caption": "CARGAR",
+      "speak": "Cargar el ejemplo reemplaza tus datos locales. Confirma si ya tenías catálogo. Experimenta con celdas amarillas y mira cómo cambian las verdes.",
+      "still": "ejemplo"
+    },
+    {
+      "id": "02-ver",
+      "kind": "step",
+      "caption": "RECORRER",
+      "speak": "Mira la receta y el precio del ejemplo. Cambia un precio de empaque y observa el costo de la porción.",
+      "still": "ejemplo"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "LUEGO LO TUYO",
+      "speak": "Cuando entiendas el flujo, borra o empieza de cero con tus insumos reales. No inventes números: mide y registra.",
+      "still": null
+    }
+  ]
+}

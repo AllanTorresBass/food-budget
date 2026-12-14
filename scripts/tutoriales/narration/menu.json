@@ -1,0 +1,34 @@
+{
+  "slug": "menu",
+  "title": "Ingeniería de menú",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "INGENIERÍA DE MENÚ",
+      "speak": "Acá cruzamos popularidad y contribución para decidir qué proteger, subir o retirar.",
+      "still": null
+    },
+    {
+      "id": "01-grid",
+      "kind": "step",
+      "caption": "CUATRO CUADRANTES",
+      "speak": "Estrella se vende y deja. Caballo se vende pero deja poco. Puzzle deja pero no se ve. Perro ni se vende ni deja.",
+      "still": "menu"
+    },
+    {
+      "id": "02-data",
+      "kind": "step",
+      "caption": "DATOS SUFICIENTES",
+      "speak": "Vas a necesitar recetas y ventas del mismo criterio. Con pocas ventas la clasificación engaña.",
+      "still": "menu"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "ACCIÓN POR CUADRANTE",
+      "speak": "Lee la acción sugerida. El plato más pedido no siempre es el que deja.",
+      "still": null
+    }
+  ]
+}

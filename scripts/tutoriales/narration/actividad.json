@@ -1,0 +1,34 @@
+{
+  "slug": "actividad",
+  "title": "Actividad: qué cambió",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "ACTIVIDAD",
+      "speak": "Esto es cambió, cuándo, en qué pantalla y de qué a qué. Tu bitácora de costos.",
+      "still": null
+    },
+    {
+      "id": "01-lista",
+      "kind": "step",
+      "caption": "HISTORIAL",
+      "speak": "Cada alta, edición o borrado deja un evento con antes y después.",
+      "still": "actividad"
+    },
+    {
+      "id": "02-filtro",
+      "kind": "step",
+      "caption": "FILTRO Y CSV",
+      "speak": "Filtra por entidad y exporta CSV si lo vas a revisar fuera. No borres datos para empezar limpio sin exportar.",
+      "still": "actividad"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "SIN PELEAR MEMORIAS",
+      "speak": "Sin bitácora, mirá, el costeo se vuelve una pelea de memorias. Aquí el rastro queda escrito.",
+      "still": null
+    }
+  ]
+}

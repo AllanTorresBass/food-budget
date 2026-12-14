@@ -1,0 +1,34 @@
+{
+  "slug": "auditoria",
+  "title": "Auditoría teórico vs real",
+  "beats": [
+    {
+      "id": "00-title",
+      "kind": "title",
+      "caption": "AUDITORÍA",
+      "speak": "Te ayudo a explicar kilos de más o de menos: ficha, porción, merma o conteo. Primero el dato, después la causa.",
+      "still": null
+    },
+    {
+      "id": "01-form",
+      "kind": "step",
+      "caption": "TEÓRICO Y REAL",
+      "speak": "Teórico es ventas por ficha. Real es lo que contaste. El valor de la diferencia usa el costo unitario.",
+      "still": "auditoria"
+    },
+    {
+      "id": "02-causa",
+      "kind": "step",
+      "caption": "CAUSA",
+      "speak": "Causas frecuentes: porciones mayores, ficha vieja, mermas no anotadas, cortesías o error de conteo. Una diferencia no es un veredicto de robo.",
+      "still": "auditoria"
+    },
+    {
+      "id": "03-end",
+      "kind": "end",
+      "caption": "CORRIGE EL PROCESO",
+      "speak": "Anota causa y responsable. Luego corrige la ficha o el proceso, no solo el número.",
+      "still": null
+    }
+  ]
+}

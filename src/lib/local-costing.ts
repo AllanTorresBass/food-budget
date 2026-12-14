@@ -91,6 +91,11 @@ export function normalizeState(raw: unknown): CostingState {
     const value = input[key];
     if (Array.isArray(value)) (next[key] as unknown[]) = value;
   }
+  // Backfill activity.actor for events saved before who/why remediation.
+  next.events = next.events.map((event) => {
+    const row = event as CostingState["events"][number] & { actor?: string };
+    return row.actor ? row : { ...row, actor: "local-user" };
+  });
   return next;
 }
 
