@@ -708,6 +708,24 @@ export const JOURNEY_MODULES: Record<string, readonly string[]> = {
   especialidades: ["bebidas", "procesos"],
 };
 
+/** Continuous playlist: each journey intro + its modules; `ejemplo` follows `caso`. */
+export const WALK_ORDER: readonly string[] = JOURNEY_SEQUENCE.flatMap((journeySlug) => {
+  const modules = JOURNEY_MODULES[journeySlug] ?? [];
+  const chunk = [journeySlug, ...modules];
+  if (journeySlug === "caso") return [...chunk, "ejemplo"];
+  return chunk;
+});
+
+const JOURNEY_LABELS: Record<string, string> = {
+  "la-app": "Intro",
+  fundamentos: "Fundamentos",
+  operacion: "Operación",
+  analisis: "Análisis",
+  caso: "Caso guiado",
+  especialidades: "Especialidades",
+  aprender: "Aprender haciendo",
+};
+
 const bySlug = new Map(TUTORIAL_LESSONS.map((l) => [l.slug, l]));
 
 export function getLessonBySlug(slug: string): TutorialLesson | undefined {
@@ -726,32 +744,76 @@ export function lessonsOfKind(kind: TutorialLesson["kind"]): TutorialLesson[] {
   return TUTORIAL_LESSONS.filter((l) => l.kind === kind);
 }
 
-export function neighborSlugs(slug: string): { prev?: string; next?: string } {
-  const lesson = bySlug.get(slug);
-  if (!lesson) return {};
-
-  if (lesson.kind === "journey") {
-    const i = JOURNEY_SEQUENCE.indexOf(slug);
-    const modules = JOURNEY_MODULES[slug] ?? [];
-    return {
-      prev: i > 0 ? JOURNEY_SEQUENCE[i - 1] : undefined,
-      next: modules[0] ?? (i >= 0 && i < JOURNEY_SEQUENCE.length - 1 ? JOURNEY_SEQUENCE[i + 1] : undefined),
-    };
-  }
-
+/** Parent journey slug for TOC / sequence label (ejemplo → caso). */
+export function parentJourneySlug(slug: string): string | undefined {
+  if (JOURNEY_SEQUENCE.includes(slug)) return slug;
+  if (slug === "ejemplo") return "caso";
   const group = Object.entries(JOURNEY_MODULES).find(([, slugs]) => slugs.includes(slug));
-  if (!group) {
-    const modules = TUTORIAL_LESSONS.filter((l) => l.kind === "module").map((l) => l.slug);
-    const i = modules.indexOf(slug);
-    return {
-      prev: i > 0 ? modules[i - 1] : undefined,
-      next: i >= 0 && i < modules.length - 1 ? modules[i + 1] : undefined,
-    };
-  }
-  const [journeySlug, slugs] = group;
-  const i = slugs.indexOf(slug);
+  return group?.[0];
+}
+
+export interface WalkPosition {
+  index: number;
+  total: number;
+  journeySlug: string;
+  journeyLabel: string;
+  label: string;
+}
+
+export function walkPosition(slug: string): WalkPosition | undefined {
+  const index = WALK_ORDER.indexOf(slug);
+  if (index < 0) return undefined;
+  const journeySlug = parentJourneySlug(slug) ?? slug;
+  const journeyLabel = JOURNEY_LABELS[journeySlug] ?? journeySlug;
+  const total = WALK_ORDER.length;
   return {
-    prev: i > 0 ? slugs[i - 1] : journeySlug,
-    next: i >= 0 && i < slugs.length - 1 ? slugs[i + 1] : undefined,
+    index,
+    total,
+    journeySlug,
+    journeyLabel,
+    label: `Lección ${index + 1} de ${total} · ${journeyLabel}`,
   };
+}
+
+export interface JourneyOutlineItem {
+  slug: string;
+  kind: TutorialLesson["kind"];
+}
+
+/** Journey intro + sibling modules (and ejemplo under caso) for the TOC. */
+export function journeyOutline(slug: string): JourneyOutlineItem[] {
+  const journeySlug = parentJourneySlug(slug);
+  if (!journeySlug) return [];
+  const modules = JOURNEY_MODULES[journeySlug] ?? [];
+  const items: JourneyOutlineItem[] = [
+    { slug: journeySlug, kind: "journey" },
+    ...modules.map((s) => ({ slug: s, kind: "module" as const })),
+  ];
+  if (journeySlug === "caso") {
+    items.push({ slug: "ejemplo", kind: "module" });
+  }
+  return items;
+}
+
+export function neighborSlugs(slug: string): { prev?: string; next?: string } {
+  const i = WALK_ORDER.indexOf(slug);
+  if (i < 0) return {};
+  return {
+    prev: i > 0 ? WALK_ORDER[i - 1] : undefined,
+    next: i < WALK_ORDER.length - 1 ? WALK_ORDER[i + 1] : undefined,
+  };
+}
+
+/** Next lesson after lastSlug, or first unviewed in the walk, or first walk item. */
+export function continueSlug(progress: {
+  lastSlug?: string;
+  lessons: Record<string, { viewedAt?: string; completedAt?: string } | undefined>;
+}): string {
+  if (progress.lastSlug) {
+    const next = neighborSlugs(progress.lastSlug).next;
+    if (next) return next;
+    if (WALK_ORDER.includes(progress.lastSlug)) return progress.lastSlug;
+  }
+  const firstUnviewed = WALK_ORDER.find((s) => !progress.lessons[s]?.viewedAt);
+  return firstUnviewed ?? WALK_ORDER[0] ?? "la-app";
 }
