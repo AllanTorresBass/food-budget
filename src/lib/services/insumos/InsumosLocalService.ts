@@ -14,7 +14,7 @@ export class InsumosLocalService extends BaseService {
     return costingFormulasService.unitCost(packPrice, packQty);
   }
 
-  upsert(state: CostingState, raw: unknown): MutationResult {
+  upsert(state: CostingState, raw: unknown): MutationResult<Ingredient> {
     const input: IngredientInput = ingredientInputSchema.parse(raw);
     const payload: Omit<Ingredient, "id" | "unitCost"> & { id?: string } = {
       id: input.id,

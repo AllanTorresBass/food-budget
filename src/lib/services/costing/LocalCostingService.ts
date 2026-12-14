@@ -60,7 +60,7 @@ export class LocalCostingService extends BaseService {
   upsertIngredient(
     s: CostingState,
     ing: Omit<Ingredient, "id" | "unitCost"> & { id?: string },
-  ): MutationResult {
+  ): MutationResult<Ingredient> {
     const created = createIngredient({
       name: ing.name,
       baseUnit: ing.baseUnit,
@@ -73,19 +73,16 @@ export class LocalCostingService extends BaseService {
     });
     if (ing.id) {
       const previous = s.ingredients.find((i) => i.id === ing.id);
+      const updated: Ingredient = {
+        ...created,
+        id: ing.id,
+        usableUnitCost: ing.usableUnitCost ?? previous?.usableUnitCost,
+        useYieldAdjustedCost: ing.useYieldAdjustedCost,
+      };
       return {
         next: {
           ...s,
-          ingredients: s.ingredients.map((i) =>
-            i.id === ing.id
-              ? {
-                  ...created,
-                  id: ing.id,
-                  usableUnitCost: ing.usableUnitCost ?? i.usableUnitCost,
-                  useYieldAdjustedCost: ing.useYieldAdjustedCost,
-                }
-              : i,
-          ),
+          ingredients: s.ingredients.map((i) => (i.id === ing.id ? updated : i)),
         },
         events: [
           {
@@ -102,6 +99,7 @@ export class LocalCostingService extends BaseService {
               : undefined,
           },
         ],
+        result: updated,
       };
     }
     return {
@@ -115,6 +113,7 @@ export class LocalCostingService extends BaseService {
           changes: [changeOf("costo unitario", null, created.unitCost)],
         },
       ],
+      result: created,
     };
   }
 
