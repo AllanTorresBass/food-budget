@@ -51,11 +51,22 @@ export const recipeLineInputSchema = z.object({
   qtyUsed: z.number().nonnegative(),
 });
 
+export const recipeProcessStepInputSchema = z.object({
+  title: z.string().trim().min(1, "Escribe el título del paso"),
+  detail: z.string().trim().min(1, "Describe cómo se hace este paso"),
+});
+
 export const recipeInputSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().trim().min(1),
   portions: z.number().positive("Porciones deben ser > 0"),
   lines: z.array(recipeLineInputSchema).min(1),
+  notes: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  processSteps: z.array(recipeProcessStepInputSchema).optional(),
 });
 
 export const priceInputSchema = z
