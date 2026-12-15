@@ -198,7 +198,13 @@ export function recostRecipe(recipe: RecipeFixed, ingredients: Ingredient[]): Re
     recipe.lines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: l.qtyUsed })),
     ingredients,
   );
-  return { ...rebuilt, id: recipe.id, version: recipe.version + 1 };
+  return {
+    ...rebuilt,
+    id: recipe.id,
+    version: recipe.version + 1,
+    notes: recipe.notes,
+    processSteps: recipe.processSteps,
+  };
 }
 
 /** Rebuilds a price scenario from its stored inputs against the recipe's current portion cost. */

@@ -199,12 +199,27 @@ export class LocalCostingService extends BaseService {
       name: string;
       portions: number;
       lines: { ingredientId: string; qtyUsed: number }[];
+      notes?: string;
+      processSteps?: { title: string; detail: string }[];
     },
   ): MutationResult<RecipeFixed> {
     const built = buildRecipe(input.name, input.portions, input.lines, s.ingredients);
+    const processSteps =
+      input.processSteps && input.processSteps.length > 0
+        ? input.processSteps.map((step) => ({
+            id: crypto.randomUUID(),
+            title: step.title,
+            detail: step.detail,
+          }))
+        : undefined;
+    const withProcess: RecipeFixed = {
+      ...built,
+      notes: input.notes,
+      processSteps,
+    };
     if (input.id) {
       const previous = s.recipes.find((r) => r.id === input.id);
-      const saved = { ...built, id: input.id, version: (previous?.version ?? 0) + 1 };
+      const saved = { ...withProcess, id: input.id, version: (previous?.version ?? 0) + 1 };
       return {
         next: { ...s, recipes: s.recipes.map((r) => (r.id === input.id ? saved : r)) },
         events: [
@@ -225,17 +240,17 @@ export class LocalCostingService extends BaseService {
       };
     }
     return {
-      next: { ...s, recipes: [built, ...s.recipes] },
+      next: { ...s, recipes: [withProcess, ...s.recipes] },
       events: [
         {
           action: "recipe.created",
           entity: "recipe",
-          entityId: built.id,
-          summary: `Receta creada: ${built.name}`,
-          changes: [changeOf("costo por porción", null, built.portionCost)],
+          entityId: withProcess.id,
+          summary: `Receta creada: ${withProcess.name}`,
+          changes: [changeOf("costo por porción", null, withProcess.portionCost)],
         },
       ],
-      result: built,
+      result: withProcess,
     };
   }
 

@@ -4,6 +4,12 @@ import { Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
 import { IngredientPicker } from "@/components/recetas/ingredient-picker";
+import {
+  blankProcessStep,
+  ProcessStepsEditor,
+  type DraftProcessStep,
+} from "@/components/recetas/process-steps-editor";
+import { ProcessStepsView } from "@/components/recetas/process-steps-view";
 import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
@@ -39,6 +45,8 @@ export default function RecetasPage() {
   const [name, setName] = useState("");
   const [portions, setPortions] = useState("6");
   const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
+  const [processNotes, setProcessNotes] = useState("");
+  const [processSteps, setProcessSteps] = useState<DraftProcessStep[]>([blankProcessStep()]);
   const [submitted, setSubmitted] = useState(false);
 
   const ingredientById = useMemo(
@@ -59,12 +67,18 @@ export default function RecetasPage() {
   const completeLines = filledLines.filter((l) => l.ingredientId && Number(l.qtyUsed) > 0);
   const completeIds = completeLines.map((l) => l.ingredientId);
 
-  const problems: { name?: string; portions?: string; lines?: string } = {};
+  const filledSteps = processSteps.filter((s) => s.title.trim() || s.detail.trim());
+  const completeSteps = filledSteps.filter((s) => s.title.trim() && s.detail.trim());
+
+  const problems: { name?: string; portions?: string; lines?: string; process?: string } = {};
   if (!name.trim()) problems.name = "Escribe un nombre.";
   if (!(portionCount > 0)) problems.portions = "Debe ser mayor que 0.";
   if (completeLines.length === 0) problems.lines = "Agrega al menos un insumo con cantidad.";
   else if (completeLines.length !== filledLines.length) problems.lines = "Completa o quita las líneas vacías.";
   else if (new Set(completeIds).size !== completeIds.length) problems.lines = "Un insumo aparece más de una vez.";
+  if (filledSteps.length !== completeSteps.length) {
+    problems.process = "Completa título y detalle de cada paso, o quita los vacíos.";
+  }
 
   // Los errores solo se muestran tras el primer intento de guardar, y luego se actualizan en vivo.
   const errors = submitted ? problems : {};
@@ -74,6 +88,8 @@ export default function RecetasPage() {
     setName("");
     setPortions("6");
     setLines([blankLine()]);
+    setProcessNotes("");
+    setProcessSteps([blankProcessStep()]);
     setSubmitted(false);
   }
 
@@ -82,6 +98,12 @@ export default function RecetasPage() {
     setName(recipe.name);
     setPortions(String(recipe.portions));
     setLines(recipe.lines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: String(l.qtyUsed) })));
+    setProcessNotes(recipe.notes ?? "");
+    setProcessSteps(
+      recipe.processSteps && recipe.processSteps.length > 0
+        ? recipe.processSteps.map((s) => ({ key: s.id, title: s.title, detail: s.detail }))
+        : [blankProcessStep()],
+    );
     setSubmitted(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -101,6 +123,11 @@ export default function RecetasPage() {
         name: name.trim(),
         portions: portionCount,
         lines: completeLines.map((l) => ({ ingredientId: l.ingredientId, qtyUsed: Number(l.qtyUsed) })),
+        notes: processNotes.trim() || undefined,
+        processSteps:
+          completeSteps.length > 0
+            ? completeSteps.map((s) => ({ title: s.title.trim(), detail: s.detail.trim() }))
+            : undefined,
       });
       toast(editingId ? "Receta actualizada" : "Receta guardada");
       resetForm();
@@ -243,6 +270,14 @@ export default function RecetasPage() {
                 </Button>
               </fieldset>
 
+              <ProcessStepsEditor
+                notes={processNotes}
+                onNotesChange={setProcessNotes}
+                steps={processSteps}
+                onChange={setProcessSteps}
+                error={errors.process}
+              />
+
               <div className="grid grid-cols-2 gap-2">
                 <Computed label="Costo total" value={formatMoney(previewTotal, state.controlCurrency)} />
                 <Computed label="Costo / porción" value={formatMoney(previewPortion, state.controlCurrency)} />
@@ -321,6 +356,8 @@ export default function RecetasPage() {
                           );
                         })}
                       </ul>
+
+                      <ProcessStepsView notes={recipe.notes} steps={recipe.processSteps} />
 
                       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
                         <Button variant="secondary" size="sm" onClick={() => startEdit(recipe)}>

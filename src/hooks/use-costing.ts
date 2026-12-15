@@ -23,6 +23,7 @@ import type {
   Currency,
   Ingredient,
   RecipeFixed,
+  RecipeInput,
   SalesChannel,
   YieldStage,
 } from "@/types";
@@ -49,12 +50,8 @@ export function useCosting() {
         applyToIngredient: boolean;
         notes?: string;
       }) => commit((s) => rendimientoService.add(s, input)),
-      saveRecipe: (input: {
-        id?: string;
-        name: string;
-        portions: number;
-        lines: { ingredientId: string; qtyUsed: number }[];
-      }): RecipeFixed => commit((s) => recetasService.save(s, input)),
+      saveRecipe: (input: RecipeInput): RecipeFixed =>
+        commit((s) => recetasService.save(s, input)),
       deleteRecipe: (id: string, reason?: string) =>
         commit((s) => recetasService.remove(s, id, reason)),
       recostRecipe: (id: string, reason?: string) =>

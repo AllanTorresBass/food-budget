@@ -75,6 +75,13 @@ export type RecipeLine = {
   lineCost: number;
 };
 
+/** Numbered elaboration step (ficha técnica / protocolo de producción). */
+export type RecipeProcessStep = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
 export type RecipeFixed = {
   id: string;
   name: string;
@@ -82,7 +89,10 @@ export type RecipeFixed = {
   lines: RecipeLine[];
   totalCost: number;
   portionCost: number;
+  /** Ajustes técnicos o nota de proceso (contexto general). */
   notes?: string;
+  /** Protocolo numerado: amasado, maduración, horneado, etc. */
+  processSteps?: RecipeProcessStep[];
   version: number;
 };
 

@@ -42,6 +42,7 @@ export async function POST(request: Request) {
         totalCost: "0",
         portionCost: "0",
         version: 1,
+        notes: input.notes,
       })
       .returning();
     await auditLogService.write(org, session.userId, {
