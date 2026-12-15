@@ -1,7 +1,7 @@
 "use client";
 
-import { Pencil, Search, Trash2 } from "lucide-react";
 import { type FormEvent, useMemo, useState } from "react";
+import { CatalogList } from "@/components/insumos/catalog-list";
 import { TutorialEntry } from "@/components/tutoriales/tutorial-entry";
 import { useToast } from "@/components/toast";
 import {
@@ -9,8 +9,6 @@ import {
   Banner,
   Button,
   Computed,
-  ConfirmButton,
-  Empty,
   Field,
   Input,
   PageHeader,
@@ -21,9 +19,7 @@ import {
 } from "@/components/ui";
 import { useInsumos } from "@/hooks/use-insumos";
 import { formatMoney } from "@/lib/format";
-import type { BaseUnit } from "@/types";
-import { effectiveIngredientCost } from "@/lib/local-costing";
-import type { Ingredient } from "@/types";
+import type { BaseUnit, Ingredient } from "@/types";
 
 type FormErrors = Partial<Record<"name" | "packQty" | "packPrice", string>>;
 
@@ -40,7 +36,6 @@ export default function InsumosPage() {
   const [packPrice, setPackPrice] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [query, setQuery] = useState("");
 
   const usage = useMemo(() => {
     const map = new Map<string, number>();
@@ -51,11 +46,6 @@ export default function InsumosPage() {
     }
     return map;
   }, [state.recipes]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? state.ingredients.filter((i) => i.name.toLowerCase().includes(q)) : state.ingredients;
-  }, [state.ingredients, query]);
 
   const preview = useMemo(() => {
     const qty = Number(packQty);
@@ -245,88 +235,14 @@ export default function InsumosPage() {
                 <Skeleton key={i} className="h-14" />
               ))}
             </div>
-          ) : state.ingredients.length === 0 ? (
-            <Empty>Aún no hay insumos. Empieza por lo que más usas en tus recetas.</Empty>
           ) : (
-            <div className="flex flex-col gap-4">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <Input
-                  type="search"
-                  aria-label="Buscar insumo"
-                  placeholder="Buscar insumo"
-                  className="pl-9"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-
-              {filtered.length === 0 ? (
-                <Empty>Ningún insumo coincide con &ldquo;{query}&rdquo;.</Empty>
-              ) : (
-                <ul className="flex flex-col divide-y divide-border">
-                  {filtered.map((ing) => {
-                    const used = usage.get(ing.id) ?? 0;
-                    return (
-                      <li
-                        key={ing.id}
-                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-foreground">{ing.name}</p>
-                          <p className="num text-xs text-muted-foreground">
-                            {ing.packQty} {UNIT_LABEL[ing.baseUnit]} ·{" "}
-                            {formatMoney(ing.packPrice, state.controlCurrency)}
-                          </p>
-                          <div className="mt-1 flex flex-wrap gap-1.5">
-                            {ing.useYieldAdjustedCost ? <Badge tone="primary">Con merma</Badge> : null}
-                            <Badge>{used === 0 ? "Sin usar" : `${used} receta${used === 1 ? "" : "s"}`}</Badge>
-                          </div>
-                          {ing.notes ? (
-                            <p className="mt-1 text-xs text-muted-foreground">{ing.notes}</p>
-                          ) : null}
-                        </div>
-                        <div className="num rounded-lg border border-computed-border bg-computed px-2.5 py-1.5 text-sm font-semibold text-foreground">
-                          {formatMoney(effectiveIngredientCost(ing), state.controlCurrency)}
-                          <span className="font-normal text-muted-foreground"> / {UNIT_LABEL[ing.baseUnit]}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Editar ${ing.name}`}
-                            onClick={() => startEdit(ing)}
-                          >
-                            <Pencil className="size-4" aria-hidden />
-                          </Button>
-                          {used > 0 ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled
-                              aria-label={`No se puede eliminar ${ing.name}: está en uso`}
-                              title="Está en uso en una receta"
-                            >
-                              <Trash2 className="size-4" aria-hidden />
-                            </Button>
-                          ) : (
-                            <ConfirmButton
-                              label=""
-                              ariaLabel={`Eliminar ${ing.name}`}
-                              icon={<Trash2 className="size-4" aria-hidden />}
-                              onConfirm={() => remove(ing)}
-                            />
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
+            <CatalogList
+              ingredients={state.ingredients}
+              usage={usage}
+              currency={state.controlCurrency}
+              onEdit={startEdit}
+              onDelete={remove}
+            />
           )}
         </Panel>
       </div>
